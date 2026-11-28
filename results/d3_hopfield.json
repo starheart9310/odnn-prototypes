@@ -1,0 +1,983 @@
+{
+  "architecture": "bipolar pattern on m x m macro-pixels -> L phase masks synthesising W_pinv -> balanced homodyne block projection -> sign() -> optoelectronic feedback to input",
+  "optics": {
+    "n": 64,
+    "pad": 32,
+    "pitch": 1.6e-05,
+    "wavelength": 5.32e-07,
+    "z": 0.03
+  },
+  "template_stats": {
+    "m8": {
+      "N": 64,
+      "rank_10_signs": 9,
+      "max_abs_offdiag_corr": 1.0,
+      "mean_abs_offdiag_corr": 0.5972222089767456
+    },
+    "m16": {
+      "N": 256,
+      "rank_10_signs": 9,
+      "max_abs_offdiag_corr": 1.0,
+      "mean_abs_offdiag_corr": 0.6013888716697693
+    }
+  },
+  "depth_and_resolution_study_P6": {
+    "m8_L1": {
+      "m": 8,
+      "N": 64,
+      "layers": 1,
+      "neurons": 4096,
+      "steps": 450,
+      "matrix_fidelity": 0.6544063091278076,
+      "matrix_fidelity_8bit": 0.6524237394332886,
+      "matrix_rel_frob_err": 0.7267064452171326,
+      "theta": -1.902550458908081,
+      "theta_8bit": -1.9000999927520752,
+      "optical_efficiency": 0.5420936346054077,
+      "recall_20pct_flips": {
+        "exact_recall": 0.49166667461395264,
+        "mean_overlap": 0.9700520634651184,
+        "nearest_acc": 0.5916666388511658,
+        "mean_steps": 6.099999904632568
+      },
+      "seconds": 11.1
+    },
+    "m8_L2": {
+      "m": 8,
+      "N": 64,
+      "layers": 2,
+      "neurons": 8192,
+      "steps": 450,
+      "matrix_fidelity": 0.9861441254615784,
+      "matrix_fidelity_8bit": 0.9855366349220276,
+      "matrix_rel_frob_err": 0.11853531748056412,
+      "theta": 2.0584681034088135,
+      "theta_8bit": 2.058215618133545,
+      "optical_efficiency": 0.323298841714859,
+      "recall_20pct_flips": {
+        "exact_recall": 0.5166666507720947,
+        "mean_overlap": 0.97265625,
+        "nearest_acc": 0.6666666865348816,
+        "mean_steps": 5.599999904632568
+      },
+      "seconds": 16.9
+    },
+    "m8_L3": {
+      "m": 8,
+      "N": 64,
+      "layers": 3,
+      "neurons": 12288,
+      "steps": 450,
+      "matrix_fidelity": 0.9999223947525024,
+      "matrix_fidelity_8bit": 0.9998073577880859,
+      "matrix_rel_frob_err": 0.008811014704406261,
+      "theta": -1.9813835620880127,
+      "theta_8bit": -1.9816052913665771,
+      "optical_efficiency": 0.311254620552063,
+      "recall_20pct_flips": {
+        "exact_recall": 0.5166666507720947,
+        "mean_overlap": 0.97265625,
+        "nearest_acc": 0.6666666865348816,
+        "mean_steps": 5.599999904632568
+      },
+      "seconds": 23.3
+    },
+    "m8_L4": {
+      "m": 8,
+      "N": 64,
+      "layers": 4,
+      "neurons": 16384,
+      "steps": 450,
+      "matrix_fidelity": 0.9999450445175171,
+      "matrix_fidelity_8bit": 0.9997914433479309,
+      "matrix_rel_frob_err": 0.007459681015461683,
+      "theta": -1.834686517715454,
+      "theta_8bit": -1.8350387811660767,
+      "optical_efficiency": 0.26260292530059814,
+      "recall_20pct_flips": {
+        "exact_recall": 0.5166666507720947,
+        "mean_overlap": 0.97265625,
+        "nearest_acc": 0.6666666865348816,
+        "mean_steps": 5.599999904632568
+      },
+      "seconds": 30.1
+    },
+    "m16_L3": {
+      "m": 16,
+      "N": 256,
+      "layers": 3,
+      "neurons": 12288,
+      "steps": 350,
+      "matrix_fidelity": 0.5536108016967773,
+      "matrix_fidelity_8bit": 0.553475558757782,
+      "matrix_rel_frob_err": 0.8979538679122925,
+      "theta": -3.123800039291382,
+      "theta_8bit": -3.123765230178833,
+      "optical_efficiency": 0.098328597843647,
+      "recall_20pct_flips": {
+        "exact_recall": 0.8666666746139526,
+        "mean_overlap": 0.9954861402511597,
+        "nearest_acc": 0.8111110925674438,
+        "mean_steps": 1.6555556058883667
+      },
+      "recall_20pct_flips_8bit": {
+        "exact_recall": 0.8666666746139526,
+        "mean_overlap": 0.9954861402511597,
+        "nearest_acc": 0.8111110925674438,
+        "mean_steps": 1.644444465637207
+      },
+      "digital_20pct_flips": {
+        "exact_recall": 0.9111111164093018,
+        "mean_overlap": 0.9979166388511658,
+        "nearest_acc": 0.800000011920929,
+        "mean_steps": 1.6666666269302368
+      },
+      "seconds": 70.6
+    },
+    "m16_L4": {
+      "m": 16,
+      "N": 256,
+      "layers": 4,
+      "neurons": 16384,
+      "steps": 350,
+      "matrix_fidelity": 0.591895580291748,
+      "matrix_fidelity_8bit": 0.5917311906814575,
+      "matrix_rel_frob_err": 0.830353856086731,
+      "theta": 1.3951703310012817,
+      "theta_8bit": 1.3953694105148315,
+      "optical_efficiency": 0.055049896240234375,
+      "recall_20pct_flips": {
+        "exact_recall": 0.8444444537162781,
+        "mean_overlap": 0.9956597089767456,
+        "nearest_acc": 0.8111110925674438,
+        "mean_steps": 1.9777777194976807
+      },
+      "recall_20pct_flips_8bit": {
+        "exact_recall": 0.8777777552604675,
+        "mean_overlap": 0.9959201216697693,
+        "nearest_acc": 0.8111110925674438,
+        "mean_steps": 1.9888888597488403
+      },
+      "digital_20pct_flips": {
+        "exact_recall": 0.9111111164093018,
+        "mean_overlap": 0.9979166388511658,
+        "nearest_acc": 0.800000011920929,
+        "mean_steps": 1.6666666269302368
+      },
+      "seconds": 89.0
+    }
+  },
+  "capacity_sweep_m8_L3": {
+    "2": {
+      "P": 2,
+      "load_P_over_N": 0.03125,
+      "synthesis": {
+        "m": 8,
+        "N": 64,
+        "layers": 3,
+        "neurons": 12288,
+        "steps": 550,
+        "matrix_fidelity": 0.9999495148658752,
+        "matrix_fidelity_8bit": 0.9998084902763367,
+        "matrix_rel_frob_err": 0.007117229513823986,
+        "theta": -2.852571725845337,
+        "theta_8bit": -2.8534326553344727,
+        "optical_efficiency": 0.30152440071105957
+      },
+      "by_flip_rate": {
+        "0.0": {
+          "digital_hebbian": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 1.0,
+            "mean_steps": 0.0
+          },
+          "digital_pinv": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 1.0,
+            "mean_steps": 0.0
+          },
+          "optical_pinv": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 1.0,
+            "mean_steps": 0.0
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 1.0,
+            "mean_steps": 0.0
+          }
+        },
+        "0.1": {
+          "digital_hebbian": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 1.0,
+            "mean_steps": 1.0
+          },
+          "digital_pinv": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 1.0,
+            "mean_steps": 1.0
+          },
+          "optical_pinv": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 1.0,
+            "mean_steps": 1.0
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 1.0,
+            "mean_steps": 1.0
+          }
+        },
+        "0.2": {
+          "digital_hebbian": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 1.0,
+            "mean_steps": 1.0
+          },
+          "digital_pinv": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 1.0,
+            "mean_steps": 1.0
+          },
+          "optical_pinv": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 1.0,
+            "mean_steps": 1.0
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 1.0,
+            "mean_steps": 1.0
+          }
+        },
+        "0.3": {
+          "digital_hebbian": {
+            "exact_recall": 0.9800000190734863,
+            "mean_overlap": 0.9943749904632568,
+            "nearest_acc": 0.9800000190734863,
+            "mean_steps": 1.2200000286102295
+          },
+          "digital_pinv": {
+            "exact_recall": 0.9800000190734863,
+            "mean_overlap": 0.9943749904632568,
+            "nearest_acc": 0.9800000190734863,
+            "mean_steps": 1.2200000286102295
+          },
+          "optical_pinv": {
+            "exact_recall": 0.9800000190734863,
+            "mean_overlap": 0.9943749904632568,
+            "nearest_acc": 0.9800000190734863,
+            "mean_steps": 1.2200000286102295
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 0.9800000190734863,
+            "mean_overlap": 0.9943749904632568,
+            "nearest_acc": 0.9800000190734863,
+            "mean_steps": 1.2200000286102295
+          }
+        },
+        "0.4": {
+          "digital_hebbian": {
+            "exact_recall": 0.7200000286102295,
+            "mean_overlap": 0.887499988079071,
+            "nearest_acc": 0.8199999928474426,
+            "mean_steps": 2.759999990463257
+          },
+          "digital_pinv": {
+            "exact_recall": 0.7200000286102295,
+            "mean_overlap": 0.887499988079071,
+            "nearest_acc": 0.8199999928474426,
+            "mean_steps": 2.759999990463257
+          },
+          "optical_pinv": {
+            "exact_recall": 0.7200000286102295,
+            "mean_overlap": 0.887499988079071,
+            "nearest_acc": 0.8199999928474426,
+            "mean_steps": 2.759999990463257
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 0.7200000286102295,
+            "mean_overlap": 0.887499988079071,
+            "nearest_acc": 0.8199999928474426,
+            "mean_steps": 2.759999990463257
+          }
+        }
+      },
+      "half_occlusion_digital": {
+        "exact_recall": 0.5,
+        "mean_overlap": 0.71875,
+        "nearest_acc": 0.5,
+        "mean_steps": 1.0
+      },
+      "half_occlusion_optical": {
+        "exact_recall": 0.5,
+        "mean_overlap": 0.71875,
+        "nearest_acc": 0.5,
+        "mean_steps": 1.0
+      },
+      "seconds": 30.1
+    },
+    "4": {
+      "P": 4,
+      "load_P_over_N": 0.0625,
+      "synthesis": {
+        "m": 8,
+        "N": 64,
+        "layers": 3,
+        "neurons": 12288,
+        "steps": 550,
+        "matrix_fidelity": 0.9999386668205261,
+        "matrix_fidelity_8bit": 0.9998215436935425,
+        "matrix_rel_frob_err": 0.007805502973496914,
+        "theta": -2.811298370361328,
+        "theta_8bit": -2.811260938644409,
+        "optical_efficiency": 0.3005318343639374
+      },
+      "by_flip_rate": {
+        "0.0": {
+          "digital_hebbian": {
+            "exact_recall": 0.5,
+            "mean_overlap": 0.765625,
+            "nearest_acc": 0.25,
+            "mean_steps": 0.75
+          },
+          "digital_pinv": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 0.75,
+            "mean_steps": 0.0
+          },
+          "optical_pinv": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 0.75,
+            "mean_steps": 0.0
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 0.75,
+            "mean_steps": 0.0
+          }
+        },
+        "0.1": {
+          "digital_hebbian": {
+            "exact_recall": 0.5,
+            "mean_overlap": 0.765625,
+            "nearest_acc": 0.25,
+            "mean_steps": 1.340000033378601
+          },
+          "digital_pinv": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 0.75,
+            "mean_steps": 1.0
+          },
+          "optical_pinv": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 0.75,
+            "mean_steps": 1.0
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 0.75,
+            "mean_steps": 1.0
+          }
+        },
+        "0.2": {
+          "digital_hebbian": {
+            "exact_recall": 0.5,
+            "mean_overlap": 0.765625,
+            "nearest_acc": 0.25,
+            "mean_steps": 1.3700000047683716
+          },
+          "digital_pinv": {
+            "exact_recall": 0.9900000095367432,
+            "mean_overlap": 0.9981250166893005,
+            "nearest_acc": 0.75,
+            "mean_steps": 1.2000000476837158
+          },
+          "optical_pinv": {
+            "exact_recall": 0.9900000095367432,
+            "mean_overlap": 0.9981250166893005,
+            "nearest_acc": 0.75,
+            "mean_steps": 1.2000000476837158
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 0.9900000095367432,
+            "mean_overlap": 0.9981250166893005,
+            "nearest_acc": 0.75,
+            "mean_steps": 1.2000000476837158
+          }
+        },
+        "0.3": {
+          "digital_hebbian": {
+            "exact_recall": 0.5,
+            "mean_overlap": 0.765625,
+            "nearest_acc": 0.25,
+            "mean_steps": 1.3799999952316284
+          },
+          "digital_pinv": {
+            "exact_recall": 0.9700000286102295,
+            "mean_overlap": 0.9893749952316284,
+            "nearest_acc": 0.7300000190734863,
+            "mean_steps": 1.2999999523162842
+          },
+          "optical_pinv": {
+            "exact_recall": 0.9700000286102295,
+            "mean_overlap": 0.9893749952316284,
+            "nearest_acc": 0.7300000190734863,
+            "mean_steps": 1.2999999523162842
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 0.9700000286102295,
+            "mean_overlap": 0.9893749952316284,
+            "nearest_acc": 0.7300000190734863,
+            "mean_steps": 1.2999999523162842
+          }
+        },
+        "0.4": {
+          "digital_hebbian": {
+            "exact_recall": 0.5,
+            "mean_overlap": 0.7181249856948853,
+            "nearest_acc": 0.28999999165534973,
+            "mean_steps": 1.5099999904632568
+          },
+          "digital_pinv": {
+            "exact_recall": 0.5400000214576721,
+            "mean_overlap": 0.7793750166893005,
+            "nearest_acc": 0.44999998807907104,
+            "mean_steps": 2.450000047683716
+          },
+          "optical_pinv": {
+            "exact_recall": 0.5400000214576721,
+            "mean_overlap": 0.7793750166893005,
+            "nearest_acc": 0.44999998807907104,
+            "mean_steps": 2.4700000286102295
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 0.5299999713897705,
+            "mean_overlap": 0.7762500047683716,
+            "nearest_acc": 0.44999998807907104,
+            "mean_steps": 2.4700000286102295
+          }
+        }
+      },
+      "half_occlusion_digital": {
+        "exact_recall": 0.5,
+        "mean_overlap": 0.71875,
+        "nearest_acc": 0.5,
+        "mean_steps": 1.5
+      },
+      "half_occlusion_optical": {
+        "exact_recall": 0.5,
+        "mean_overlap": 0.71875,
+        "nearest_acc": 0.5,
+        "mean_steps": 1.5
+      },
+      "seconds": 32.3
+    },
+    "6": {
+      "P": 6,
+      "load_P_over_N": 0.09375,
+      "synthesis": {
+        "m": 8,
+        "N": 64,
+        "layers": 3,
+        "neurons": 12288,
+        "steps": 550,
+        "matrix_fidelity": 0.9999329447746277,
+        "matrix_fidelity_8bit": 0.9998257756233215,
+        "matrix_rel_frob_err": 0.00821740087121725,
+        "theta": -1.9802918434143066,
+        "theta_8bit": -1.9804004430770874,
+        "optical_efficiency": 0.31631970405578613
+      },
+      "by_flip_rate": {
+        "0.0": {
+          "digital_hebbian": {
+            "exact_recall": 0.3333333432674408,
+            "mean_overlap": 0.8229166865348816,
+            "nearest_acc": 0.1666666716337204,
+            "mean_steps": 0.8333333134651184
+          },
+          "digital_pinv": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 0.8333333134651184,
+            "mean_steps": 0.0
+          },
+          "optical_pinv": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 0.8333333134651184,
+            "mean_steps": 0.0
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 0.8333333134651184,
+            "mean_steps": 0.0
+          }
+        },
+        "0.1": {
+          "digital_hebbian": {
+            "exact_recall": 0.3333333432674408,
+            "mean_overlap": 0.8229166865348816,
+            "nearest_acc": 0.1666666716337204,
+            "mean_steps": 1.3266667127609253
+          },
+          "digital_pinv": {
+            "exact_recall": 0.746666669845581,
+            "mean_overlap": 0.9864583611488342,
+            "nearest_acc": 0.746666669845581,
+            "mean_steps": 3.6466667652130127
+          },
+          "optical_pinv": {
+            "exact_recall": 0.746666669845581,
+            "mean_overlap": 0.9864583611488342,
+            "nearest_acc": 0.746666669845581,
+            "mean_steps": 3.6466667652130127
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 0.746666669845581,
+            "mean_overlap": 0.9864583611488342,
+            "nearest_acc": 0.746666669845581,
+            "mean_steps": 3.6466667652130127
+          }
+        },
+        "0.2": {
+          "digital_hebbian": {
+            "exact_recall": 0.3333333432674408,
+            "mean_overlap": 0.8229166865348816,
+            "nearest_acc": 0.1666666716337204,
+            "mean_steps": 1.346666693687439
+          },
+          "digital_pinv": {
+            "exact_recall": 0.4933333396911621,
+            "mean_overlap": 0.96875,
+            "nearest_acc": 0.6200000047683716,
+            "mean_steps": 5.639999866485596
+          },
+          "optical_pinv": {
+            "exact_recall": 0.4933333396911621,
+            "mean_overlap": 0.96875,
+            "nearest_acc": 0.6200000047683716,
+            "mean_steps": 5.639999866485596
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 0.4933333396911621,
+            "mean_overlap": 0.96875,
+            "nearest_acc": 0.6200000047683716,
+            "mean_steps": 5.639999866485596
+          }
+        },
+        "0.3": {
+          "digital_hebbian": {
+            "exact_recall": 0.3333333432674408,
+            "mean_overlap": 0.8229166865348816,
+            "nearest_acc": 0.1666666716337204,
+            "mean_steps": 1.4733333587646484
+          },
+          "digital_pinv": {
+            "exact_recall": 0.3866666555404663,
+            "mean_overlap": 0.940416693687439,
+            "nearest_acc": 0.6066666841506958,
+            "mean_steps": 6.5333333015441895
+          },
+          "optical_pinv": {
+            "exact_recall": 0.3933333456516266,
+            "mean_overlap": 0.9429166913032532,
+            "nearest_acc": 0.6133333444595337,
+            "mean_steps": 6.539999961853027
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 0.3866666555404663,
+            "mean_overlap": 0.940416693687439,
+            "nearest_acc": 0.6066666841506958,
+            "mean_steps": 6.539999961853027
+          }
+        },
+        "0.4": {
+          "digital_hebbian": {
+            "exact_recall": 0.3333333432674408,
+            "mean_overlap": 0.7595833539962769,
+            "nearest_acc": 0.2199999988079071,
+            "mean_steps": 1.59333336353302
+          },
+          "digital_pinv": {
+            "exact_recall": 0.05999999865889549,
+            "mean_overlap": 0.7608333230018616,
+            "nearest_acc": 0.36000001430511475,
+            "mean_steps": 8.353333473205566
+          },
+          "optical_pinv": {
+            "exact_recall": 0.05999999865889549,
+            "mean_overlap": 0.7606250047683716,
+            "nearest_acc": 0.36000001430511475,
+            "mean_steps": 8.293333053588867
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 0.05999999865889549,
+            "mean_overlap": 0.7608333230018616,
+            "nearest_acc": 0.36000001430511475,
+            "mean_steps": 8.359999656677246
+          }
+        }
+      },
+      "half_occlusion_digital": {
+        "exact_recall": 0.1666666716337204,
+        "mean_overlap": 0.65625,
+        "nearest_acc": 0.3333333432674408,
+        "mean_steps": 4.666666507720947
+      },
+      "half_occlusion_optical": {
+        "exact_recall": 0.1666666716337204,
+        "mean_overlap": 0.65625,
+        "nearest_acc": 0.3333333432674408,
+        "mean_steps": 4.666666507720947
+      },
+      "seconds": 37.1
+    },
+    "8": {
+      "P": 8,
+      "load_P_over_N": 0.125,
+      "synthesis": {
+        "m": 8,
+        "N": 64,
+        "layers": 3,
+        "neurons": 12288,
+        "steps": 550,
+        "matrix_fidelity": 0.9999026656150818,
+        "matrix_fidelity_8bit": 0.9997932314872742,
+        "matrix_rel_frob_err": 0.009921031072735786,
+        "theta": -1.624059796333313,
+        "theta_8bit": -1.6243152618408203,
+        "optical_efficiency": 0.31187742948532104
+      },
+      "by_flip_rate": {
+        "0.0": {
+          "digital_hebbian": {
+            "exact_recall": 0.25,
+            "mean_overlap": 0.796875,
+            "nearest_acc": 0.125,
+            "mean_steps": 0.75
+          },
+          "digital_pinv": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 0.875,
+            "mean_steps": 0.0
+          },
+          "optical_pinv": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 0.875,
+            "mean_steps": 0.0
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 0.875,
+            "mean_steps": 0.0
+          }
+        },
+        "0.1": {
+          "digital_hebbian": {
+            "exact_recall": 0.25,
+            "mean_overlap": 0.796875,
+            "nearest_acc": 0.125,
+            "mean_steps": 1.0399999618530273
+          },
+          "digital_pinv": {
+            "exact_recall": 0.7049999833106995,
+            "mean_overlap": 0.9815624952316284,
+            "nearest_acc": 0.7950000166893005,
+            "mean_steps": 4.034999847412109
+          },
+          "optical_pinv": {
+            "exact_recall": 0.7049999833106995,
+            "mean_overlap": 0.9815624952316284,
+            "nearest_acc": 0.7950000166893005,
+            "mean_steps": 4.034999847412109
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 0.7049999833106995,
+            "mean_overlap": 0.9815624952316284,
+            "nearest_acc": 0.7950000166893005,
+            "mean_steps": 4.034999847412109
+          }
+        },
+        "0.2": {
+          "digital_hebbian": {
+            "exact_recall": 0.25,
+            "mean_overlap": 0.796875,
+            "nearest_acc": 0.125,
+            "mean_steps": 1.1200000047683716
+          },
+          "digital_pinv": {
+            "exact_recall": 0.3799999952316284,
+            "mean_overlap": 0.957812488079071,
+            "nearest_acc": 0.6399999856948853,
+            "mean_steps": 6.849999904632568
+          },
+          "optical_pinv": {
+            "exact_recall": 0.3799999952316284,
+            "mean_overlap": 0.957812488079071,
+            "nearest_acc": 0.6399999856948853,
+            "mean_steps": 6.855000019073486
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 0.3799999952316284,
+            "mean_overlap": 0.957812488079071,
+            "nearest_acc": 0.6399999856948853,
+            "mean_steps": 6.855000019073486
+          }
+        },
+        "0.3": {
+          "digital_hebbian": {
+            "exact_recall": 0.25,
+            "mean_overlap": 0.796875,
+            "nearest_acc": 0.125,
+            "mean_steps": 1.1200000047683716
+          },
+          "digital_pinv": {
+            "exact_recall": 0.18000000715255737,
+            "mean_overlap": 0.9003124833106995,
+            "nearest_acc": 0.5299999713897705,
+            "mean_steps": 8.229999542236328
+          },
+          "optical_pinv": {
+            "exact_recall": 0.18000000715255737,
+            "mean_overlap": 0.9012500047683716,
+            "nearest_acc": 0.5299999713897705,
+            "mean_steps": 8.265000343322754
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 0.18000000715255737,
+            "mean_overlap": 0.9003124833106995,
+            "nearest_acc": 0.5249999761581421,
+            "mean_steps": 8.270000457763672
+          }
+        },
+        "0.4": {
+          "digital_hebbian": {
+            "exact_recall": 0.25,
+            "mean_overlap": 0.7512500286102295,
+            "nearest_acc": 0.15000000596046448,
+            "mean_steps": 1.159999966621399
+          },
+          "digital_pinv": {
+            "exact_recall": 0.014999999664723873,
+            "mean_overlap": 0.6417187452316284,
+            "nearest_acc": 0.30000001192092896,
+            "mean_steps": 8.375
+          },
+          "optical_pinv": {
+            "exact_recall": 0.014999999664723873,
+            "mean_overlap": 0.6520312428474426,
+            "nearest_acc": 0.30000001192092896,
+            "mean_steps": 8.375
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 0.014999999664723873,
+            "mean_overlap": 0.6526562571525574,
+            "nearest_acc": 0.3050000071525574,
+            "mean_steps": 8.399999618530273
+          }
+        }
+      },
+      "half_occlusion_digital": {
+        "exact_recall": 0.125,
+        "mean_overlap": 0.625,
+        "nearest_acc": 0.375,
+        "mean_steps": 5.625
+      },
+      "half_occlusion_optical": {
+        "exact_recall": 0.125,
+        "mean_overlap": 0.625,
+        "nearest_acc": 0.375,
+        "mean_steps": 5.625
+      },
+      "seconds": 39.2
+    },
+    "10": {
+      "P": 10,
+      "load_P_over_N": 0.15625,
+      "synthesis": {
+        "m": 8,
+        "N": 64,
+        "layers": 3,
+        "neurons": 12288,
+        "steps": 550,
+        "matrix_fidelity": 0.9999158978462219,
+        "matrix_fidelity_8bit": 0.99982088804245,
+        "matrix_rel_frob_err": 0.00920118112117052,
+        "theta": -1.7193092107772827,
+        "theta_8bit": -1.7196617126464844,
+        "optical_efficiency": 0.31168800592422485
+      },
+      "by_flip_rate": {
+        "0.0": {
+          "digital_hebbian": {
+            "exact_recall": 0.20000000298023224,
+            "mean_overlap": 0.75,
+            "nearest_acc": 0.10000000149011612,
+            "mean_steps": 0.800000011920929
+          },
+          "digital_pinv": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 0.8999999761581421,
+            "mean_steps": 0.0
+          },
+          "optical_pinv": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 0.8999999761581421,
+            "mean_steps": 0.0
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 1.0,
+            "mean_overlap": 1.0,
+            "nearest_acc": 0.8999999761581421,
+            "mean_steps": 0.0
+          }
+        },
+        "0.1": {
+          "digital_hebbian": {
+            "exact_recall": 0.20000000298023224,
+            "mean_overlap": 0.75,
+            "nearest_acc": 0.10000000149011612,
+            "mean_steps": 1.027999997138977
+          },
+          "digital_pinv": {
+            "exact_recall": 0.47200000286102295,
+            "mean_overlap": 0.9506250023841858,
+            "nearest_acc": 0.6840000152587891,
+            "mean_steps": 6.644000053405762
+          },
+          "optical_pinv": {
+            "exact_recall": 0.47200000286102295,
+            "mean_overlap": 0.9506250023841858,
+            "nearest_acc": 0.6840000152587891,
+            "mean_steps": 6.644000053405762
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 0.47200000286102295,
+            "mean_overlap": 0.9506250023841858,
+            "nearest_acc": 0.6840000152587891,
+            "mean_steps": 6.644000053405762
+          }
+        },
+        "0.2": {
+          "digital_hebbian": {
+            "exact_recall": 0.20000000298023224,
+            "mean_overlap": 0.75,
+            "nearest_acc": 0.10000000149011612,
+            "mean_steps": 1.0839999914169312
+          },
+          "digital_pinv": {
+            "exact_recall": 0.14000000059604645,
+            "mean_overlap": 0.9139999747276306,
+            "nearest_acc": 0.5680000185966492,
+            "mean_steps": 10.083999633789062
+          },
+          "optical_pinv": {
+            "exact_recall": 0.14000000059604645,
+            "mean_overlap": 0.9142500162124634,
+            "nearest_acc": 0.5720000267028809,
+            "mean_steps": 10.083999633789062
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 0.14000000059604645,
+            "mean_overlap": 0.9147499799728394,
+            "nearest_acc": 0.5720000267028809,
+            "mean_steps": 10.088000297546387
+          }
+        },
+        "0.3": {
+          "digital_hebbian": {
+            "exact_recall": 0.20000000298023224,
+            "mean_overlap": 0.7459999918937683,
+            "nearest_acc": 0.10000000149011612,
+            "mean_steps": 1.1920000314712524
+          },
+          "digital_pinv": {
+            "exact_recall": 0.024000000208616257,
+            "mean_overlap": 0.8506249785423279,
+            "nearest_acc": 0.40799999237060547,
+            "mean_steps": 10.772000312805176
+          },
+          "optical_pinv": {
+            "exact_recall": 0.02800000086426735,
+            "mean_overlap": 0.8473749756813049,
+            "nearest_acc": 0.41600000858306885,
+            "mean_steps": 10.779999732971191
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 0.02800000086426735,
+            "mean_overlap": 0.8508750200271606,
+            "nearest_acc": 0.42399999499320984,
+            "mean_steps": 10.784000396728516
+          }
+        },
+        "0.4": {
+          "digital_hebbian": {
+            "exact_recall": 0.20000000298023224,
+            "mean_overlap": 0.7114999890327454,
+            "nearest_acc": 0.1120000034570694,
+            "mean_steps": 1.343999981880188
+          },
+          "digital_pinv": {
+            "exact_recall": 0.0,
+            "mean_overlap": 0.6480000019073486,
+            "nearest_acc": 0.21199999749660492,
+            "mean_steps": 11.067999839782715
+          },
+          "optical_pinv": {
+            "exact_recall": 0.0,
+            "mean_overlap": 0.6392499804496765,
+            "nearest_acc": 0.2240000069141388,
+            "mean_steps": 10.996000289916992
+          },
+          "optical_pinv_8bit": {
+            "exact_recall": 0.0,
+            "mean_overlap": 0.6396250128746033,
+            "nearest_acc": 0.2240000069141388,
+            "mean_steps": 11.119999885559082
+          }
+        }
+      },
+      "half_occlusion_digital": {
+        "exact_recall": 0.0,
+        "mean_overlap": 0.596875011920929,
+        "nearest_acc": 0.4000000059604645,
+        "mean_steps": 12.0
+      },
+      "half_occlusion_optical": {
+        "exact_recall": 0.0,
+        "mean_overlap": 0.596875011920929,
+        "nearest_acc": 0.4000000059604645,
+        "mean_steps": 12.0
+      },
+      "seconds": 39.7
+    }
+  },
+  "total_seconds": 419.8
+}

@@ -111,6 +111,56 @@ def main():
                        "err_vs_kc": {k_: [met["runs"][op["models"][k_]["name"]]["rel_l2_vs_kc"][str(c)]
                                           for c in met["broadband"]["kc_sweep"]] for k_ in names}}
 
+    # ---- Winner-Takes-All (optional if exported)
+    wta_path = EXPORT / "wta.json"
+    if wta_path.exists():
+        wta = json.loads(wta_path.read_text())
+        lv = q8(unpack(wta["phase"]))
+        regs = unpack(wta["regions"])
+        boxes = []
+        for r in regs:
+            ys, xs = np.nonzero(r)
+            boxes.append([int(xs.min()), int(ys.min()), int(xs.max() - xs.min() + 1)])
+        presets = unpack(wta["presets"])
+        out["wta"] = {
+            "phase": b64(lv, "u1"), "layers": int(wta["layers"]), "k": int(wta["k"]),
+            "beta": float(wta["beta"]), "theta": float(wta["theta"]), "fidelity": float(wta["fidelity"]),
+            "boxes": boxes, "classes": wta["classes"], "classes_zh": wta["classes_zh"],
+            "presets": presets.tolist(), "preset_winners": wta["preset_winners"], "preset_names": wta["preset_names"],
+        }
+        with torch.no_grad():
+            net_w = net_from_levels(o, lv)
+            reg_t = torch.from_numpy(regs.astype(np.float32))
+            norm = reg_t.flatten(1).pow(2).sum(1)
+            x_p = torch.from_numpy(presets.astype(np.float32))
+            u_in = torch.einsum("bk,kxy->bxy", x_p, reg_t).to(torch.complex64)
+            u_out = net_w(u_in)
+            proj = torch.einsum("bxy,kxy->bk", u_out, reg_t.to(torch.complex64)) / norm
+            z = (proj * np.exp(-1j * wta["theta"])).real
+            parity["wta_step1_homodyne"] = z.tolist()
+
+    # ---- Hopfield Associative Memory (optional if exported)
+    hop_path = EXPORT / "hopfield.json"
+    if hop_path.exists():
+        hop = json.loads(hop_path.read_text())
+        lv = q8(unpack(hop["phase"]))
+        pats = unpack(hop["patterns"])  # (P, m, m) int8 in {-1, +1}
+        m_hop = int(hop["m"])
+        out["hopfield"] = {
+            "phase": b64(lv, "u1"), "layers": int(hop["layers"]), "m": m_hop, "p": int(hop["p"]),
+            "theta": float(hop["theta"]), "fidelity": float(hop["fidelity"]),
+            "patterns": b64(pats, "i1"), "classes": hop["classes"], "classes_zh": hop["classes_zh"],
+        }
+        with torch.no_grad():
+            net_h = net_from_levels(o, lv)
+            p_t = torch.from_numpy(pats.astype(np.float32))
+            u_in = upsample(p_t, o.n).to(torch.complex64)
+            u_out = net_h(u_in)
+            y64 = (u_out * np.exp(-1j * hop["theta"])).real
+            blk = o.n // m_hop
+            h_blk = torch.nn.functional.avg_pool2d(y64[:, None], blk)[:, 0]
+            parity["hopfield_step1_field"] = h_blk.reshape(len(pats), -1).tolist()
+
     (DEMO / "data.js").write_text("window.ODNN_DATA = " + json.dumps(out, ensure_ascii=False) + ";\n")
     (DEMO / "parity.json").write_text(json.dumps(parity))
     print("data.js", (DEMO / "data.js").stat().st_size // 1024, "KB")

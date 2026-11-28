@@ -69,5 +69,42 @@ const levels = (b64, layers) => {
     console.log(`operator ${key}: point source ${(errs[8] * 100).toFixed(1)}%, test GRF 0 ${(errs[0] * 100).toFixed(1)}%`);
   }
 }
+
+// WTA: homodyne channel projection after one optical pass
+if (D.wta && P.wta_step1_homodyne) {
+  const ph = levels(D.wta.phase, D.wta.layers);
+  for (let i = 0; i < D.wta.presets.length; i++) {
+    const x = D.wta.presets[i], u = S.field(n);
+    D.wta.boxes.forEach(([x0, y0, s], k) => {
+      for (let yy = y0; yy < y0 + s; yy++) for (let xx = x0; xx < x0 + s; xx++) u.re[yy * n + xx] = x[k];
+    });
+    const out = S.runStack(u, ph, K), h = S.homodyne(out, D.wta.theta, 1, false);
+    D.wta.boxes.forEach(([x0, y0, s], k) => {
+      let sum = 0;
+      for (let yy = y0; yy < y0 + s; yy++) for (let xx = x0; xx < x0 + s; xx++) sum += h[yy * n + xx];
+      track(sum / (s * s), P.wta_step1_homodyne[i][k]);
+    });
+  }
+  console.log(`wta: ${D.wta.presets.length} presets checked, worst rel. deviation so far ${worst.toExponential(2)}`);
+}
+
+// Hopfield: homodyne macro-pixel field after one optical pass
+if (D.hopfield && P.hopfield_step1_field) {
+  const H = D.hopfield, ph = levels(H.phase, H.layers), raw = S.b64bytes(H.patterns);
+  const pats = new Int8Array(raw.buffer, raw.byteOffset, raw.length);
+  const m = H.m, blk = n / m;
+  for (let i = 0; i < H.p; i++) {
+    const pat = Float64Array.from(pats.subarray(i * m * m, (i + 1) * m * m));
+    const u = S.amplitudeField(pat, m, n);
+    const h = S.homodyne(S.runStack(u, ph, K), H.theta, 1, false);
+    for (let by = 0; by < m; by++) for (let bx = 0; bx < m; bx++) {
+      let sum = 0;
+      for (let dy = 0; dy < blk; dy++) for (let dx = 0; dx < blk; dx++) sum += h[(by * blk + dy) * n + bx * blk + dx];
+      track(sum / (blk * blk), P.hopfield_step1_field[i][by * m + bx]);
+    }
+  }
+  console.log(`hopfield: ${H.p} stored patterns checked, worst rel. deviation so far ${worst.toExponential(2)}`);
+}
+
 console.log(`worst relative deviation JS vs PyTorch: ${worst.toExponential(2)}`);
 process.exit(worst < 2e-3 ? 0 : 1);

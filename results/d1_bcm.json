@@ -1,0 +1,441 @@
+{
+  "task": "unsupervised 4-class traffic-sign selectivity (['stop', 'yield', 'ahead', 'priority'])",
+  "optics": {
+    "n": 64,
+    "pad": 32,
+    "pitch": 1.6e-05,
+    "wavelength": 5.32e-07,
+    "z": 0.03
+  },
+  "adjoint_verification_vs_autograd": {
+    "max_abs_err": 2.1606683731079102e-07,
+    "rel_l2_err": 2.44957590211925e-07,
+    "cosine_similarity": 1.000001072883606
+  },
+  "runs": {
+    "bcm_unnorm_raw": {
+      "unsupervised_perm_acc": 0.25,
+      "best_perm_det_to_class": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct_preferred_classes": 2,
+      "mean_selectivity_index": 0.3155127204954624,
+      "per_detector_selectivity": [
+        0.2938,
+        0.1369,
+        0.4255,
+        0.4058
+      ],
+      "response_matrix": [
+        [
+          0.0437,
+          0.8734,
+          0.0414,
+          0.0415
+        ],
+        [
+          0.0849,
+          0.6972,
+          0.0973,
+          0.1205
+        ],
+        [
+          0.0517,
+          0.8444,
+          0.0412,
+          0.0627
+        ],
+        [
+          0.0844,
+          0.7198,
+          0.0852,
+          0.1106
+        ]
+      ],
+      "detector_efficiency": 0.012493210844695568,
+      "post_8bit_perm_acc": 0.25,
+      "config": {
+        "normalised_share": false,
+        "meas_noise": 0.0,
+        "quant8_step": false
+      },
+      "seconds": 45.0
+    },
+    "bcm_norm_raw": {
+      "unsupervised_perm_acc": 0.75,
+      "best_perm_det_to_class": [
+        0,
+        2,
+        3,
+        1
+      ],
+      "distinct_preferred_classes": 4,
+      "mean_selectivity_index": 0.7790844291448593,
+      "per_detector_selectivity": [
+        0.746,
+        0.6164,
+        0.832,
+        0.922
+      ],
+      "response_matrix": [
+        [
+          0.7158,
+          0.0754,
+          0.1527,
+          0.0562
+        ],
+        [
+          0.0249,
+          0.048,
+          0.0351,
+          0.892
+        ],
+        [
+          0.4886,
+          0.1518,
+          0.2517,
+          0.1078
+        ],
+        [
+          0.0319,
+          0.0513,
+          0.8719,
+          0.0448
+        ]
+      ],
+      "detector_efficiency": 0.03929632902145386,
+      "post_8bit_perm_acc": 0.75,
+      "config": {
+        "normalised_share": true,
+        "meas_noise": 0.0,
+        "quant8_step": false
+      },
+      "seconds": 45.7
+    },
+    "bcm_norm_zeromean": {
+      "unsupervised_perm_acc": 1.0,
+      "best_perm_det_to_class": [
+        1,
+        2,
+        3,
+        0
+      ],
+      "distinct_preferred_classes": 4,
+      "mean_selectivity_index": 0.9863287210464478,
+      "per_detector_selectivity": [
+        0.9865,
+        0.9871,
+        0.9856,
+        0.9861
+      ],
+      "response_matrix": [
+        [
+          0.0107,
+          0.0115,
+          0.0117,
+          0.966
+        ],
+        [
+          0.9571,
+          0.0143,
+          0.0142,
+          0.0144
+        ],
+        [
+          0.0156,
+          0.9539,
+          0.0157,
+          0.0148
+        ],
+        [
+          0.0123,
+          0.0112,
+          0.9654,
+          0.0111
+        ]
+      ],
+      "detector_efficiency": 0.03574216365814209,
+      "post_8bit_perm_acc": 1.0,
+      "config": {
+        "normalised_share": true,
+        "meas_noise": 0.0,
+        "quant8_step": false
+      },
+      "seconds": 44.5
+    },
+    "bcm_8bit_slm": {
+      "unsupervised_perm_acc": 1.0,
+      "best_perm_det_to_class": [
+        1,
+        3,
+        2,
+        0
+      ],
+      "distinct_preferred_classes": 4,
+      "mean_selectivity_index": 0.9024636298418045,
+      "per_detector_selectivity": [
+        0.9208,
+        0.9038,
+        0.8858,
+        0.8994
+      ],
+      "response_matrix": [
+        [
+          0.0545,
+          0.0718,
+          0.112,
+          0.7616
+        ],
+        [
+          0.8298,
+          0.0556,
+          0.0596,
+          0.0551
+        ],
+        [
+          0.0701,
+          0.0949,
+          0.7364,
+          0.0986
+        ],
+        [
+          0.0725,
+          0.7705,
+          0.0808,
+          0.0762
+        ]
+      ],
+      "detector_efficiency": 0.02152167074382305,
+      "post_8bit_perm_acc": 1.0,
+      "config": {
+        "normalised_share": true,
+        "meas_noise": 0.0,
+        "quant8_step": true
+      },
+      "seconds": 36.8
+    },
+    "bcm_noise_0.2": {
+      "unsupervised_perm_acc": 1.0,
+      "best_perm_det_to_class": [
+        1,
+        2,
+        3,
+        0
+      ],
+      "distinct_preferred_classes": 4,
+      "mean_selectivity_index": 0.9841233789920807,
+      "per_detector_selectivity": [
+        0.982,
+        0.9846,
+        0.9849,
+        0.985
+      ],
+      "response_matrix": [
+        [
+          0.0169,
+          0.0181,
+          0.0171,
+          0.948
+        ],
+        [
+          0.9674,
+          0.0108,
+          0.0105,
+          0.0113
+        ],
+        [
+          0.017,
+          0.9521,
+          0.0156,
+          0.0154
+        ],
+        [
+          0.0184,
+          0.0149,
+          0.9506,
+          0.016
+        ]
+      ],
+      "detector_efficiency": 0.03650906682014465,
+      "post_8bit_perm_acc": 1.0,
+      "config": {
+        "normalised_share": true,
+        "meas_noise": 0.2,
+        "quant8_step": false
+      },
+      "seconds": 35.0
+    },
+    "bcm_noise_0.5": {
+      "unsupervised_perm_acc": 1.0,
+      "best_perm_det_to_class": [
+        1,
+        2,
+        3,
+        0
+      ],
+      "distinct_preferred_classes": 4,
+      "mean_selectivity_index": 0.9840909242630005,
+      "per_detector_selectivity": [
+        0.9821,
+        0.9849,
+        0.9852,
+        0.9842
+      ],
+      "response_matrix": [
+        [
+          0.0165,
+          0.0175,
+          0.0167,
+          0.9493
+        ],
+        [
+          0.9678,
+          0.0108,
+          0.0101,
+          0.0113
+        ],
+        [
+          0.0167,
+          0.9512,
+          0.0154,
+          0.0167
+        ],
+        [
+          0.0187,
+          0.0148,
+          0.9494,
+          0.0171
+        ]
+      ],
+      "detector_efficiency": 0.036736007779836655,
+      "post_8bit_perm_acc": 1.0,
+      "config": {
+        "normalised_share": true,
+        "meas_noise": 0.5,
+        "quant8_step": false
+      },
+      "seconds": 35.2
+    },
+    "insitu_adjoint_supervised": {
+      "unsupervised_perm_acc": 1.0,
+      "best_perm_det_to_class": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct_preferred_classes": 4,
+      "mean_selectivity_index": 0.9962705075740814,
+      "per_detector_selectivity": [
+        0.9964,
+        0.9963,
+        0.9964,
+        0.9961
+      ],
+      "response_matrix": [
+        [
+          0.9897,
+          0.0034,
+          0.0034,
+          0.0035
+        ],
+        [
+          0.0035,
+          0.9888,
+          0.0037,
+          0.004
+        ],
+        [
+          0.0039,
+          0.004,
+          0.9879,
+          0.0042
+        ],
+        [
+          0.0034,
+          0.0037,
+          0.0036,
+          0.9892
+        ]
+      ],
+      "detector_efficiency": 0.045060884207487106,
+      "seconds": 25.0
+    },
+    "digital_backprop_supervised": {
+      "unsupervised_perm_acc": 1.0,
+      "best_perm_det_to_class": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct_preferred_classes": 4,
+      "mean_selectivity_index": 0.9309429973363876,
+      "per_detector_selectivity": [
+        0.9285,
+        0.9408,
+        0.9162,
+        0.9383
+      ],
+      "response_matrix": [
+        [
+          0.8268,
+          0.0427,
+          0.083,
+          0.0475
+        ],
+        [
+          0.054,
+          0.8361,
+          0.0616,
+          0.0483
+        ],
+        [
+          0.0754,
+          0.0495,
+          0.8165,
+          0.0586
+        ],
+        [
+          0.0481,
+          0.0563,
+          0.0606,
+          0.835
+        ]
+      ],
+      "detector_efficiency": 0.029010849073529243,
+      "seconds": 16.9
+    }
+  },
+  "multiseed_bcm_norm_zeromean": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "perm_accs": [
+      1.0,
+      1.0,
+      0.75,
+      1.0,
+      0.75
+    ],
+    "mean_perm_acc": 0.9,
+    "min_perm_acc": 0.75,
+    "max_perm_acc": 1.0,
+    "distinct_classes_per_seed": [
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "mean_selectivity": 0.914781677722931
+  },
+  "total_seconds": 459.1
+}

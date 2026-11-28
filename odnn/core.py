@@ -214,9 +214,9 @@ def fit_operator(net: DiffractiveNet, in_modes, out_modes, target, steps=1500, l
         loss.backward()
         opt.step()
         sched.step()
-        hist.append(float(fid))
+        hist.append(float(fid.detach()))
         if log and (it % log == 0 or it == steps - 1):
-            print(f"  step {it:5d}  fidelity {float(fid):.4f}  |T|^2 {float(t.abs().pow(2).sum()):.3e}")
+            print(f"  step {it:5d}  fidelity {float(fid.detach()):.4f}  |T|^2 {float(t.detach().abs().pow(2).sum()):.3e}")
     return hist
 
 

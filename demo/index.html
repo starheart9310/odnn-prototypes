@@ -175,6 +175,7 @@ aside.hw p { font-size: 12.5px; color: var(--muted); }
     <button role="tab" id="tab-classify" data-tab="classify">號誌分類</button>
     <button role="tab" id="tab-pca" data-tab="pca">PCA 編碼解碼</button>
     <button role="tab" id="tab-operator" data-tab="operator">PDE 神經算子</button>
+    <button role="tab" id="tab-feedback" data-tab="feedback">光電回授（WTA / Hopfield）</button>
     <button role="tab" id="tab-feasibility" data-tab="feasibility">六項演算法可行性</button>
   </nav>
 
@@ -284,14 +285,64 @@ aside.hw p { font-size: 12.5px; color: var(--muted); }
               <p>橫軸是隨機場的頻寬 k_c，越右越接近白雜訊。</p></div>
           </div>
         </div>
-        <p class="note"><b>訓練頻帶決定算子在哪裡成立：</b>窄頻訓練只看過平滑的熱源，平滑輸入誤差 6.3%，但點光源誤差達 298%。改用從平滑到白雜訊的寬頻輸入訓練後，點光源降到 11%，平滑輸入小幅升到 8.4%。Ritz 能量 loss 完全不需要解的資料，結果與有標籤訓練相當。靠近邊緣的輸入誤差較大，因為高頻的光會漏出第一片透鏡的孔徑。</p>
+        <p class="note"><b>訓練頻帶決定算子在哪裡成立：</b>窄頻訓練只看過平滑的熱源，平滑輸入誤差 6.3%，但點光源誤差達 298%。改用寬頻輸入訓練後，點光源降到 11%、平滑輸入 8.4%，無標籤 Ritz 能量 loss 為 10% 與 6.8%。<b>後續深化驗證（d5b）：</b>將相位板孔徑擴大到 96 × 96（輸入維持 64 × 64）驗證了邊緣暗角假設，寬頻全平面誤差從 16.0% 降至 <b>4.9%</b>（Ritz 15.0% → <b>5.3%</b>），光效率 74% → <b>97.2%</b>。針對非線性 PDE u − 4∇²u + 1.5u³ = f，單層線性 ODNN 誤差 32.8%，雙級全光 Kerr 降至 24.8%，雙級光電混合 ODNN 降至 <b>15.6%</b>（Ritz 17.6%），對照數位 FNO-2D 為 3.9%。</p>
+      </section>
+
+      <!-- ============ feedback (WTA + Hopfield) ============ -->
+      <section class="panel" id="panel-feedback" role="tabpanel" aria-labelledby="tab-feedback" hidden>
+        <div class="intro">
+          <h2>光電回授迴路：Winner-Takes-All 與 Hopfield 聯想記憶</h2>
+          <p>純被動繞射是單次線性變換；加上<b>平衡 homodyne 讀出＋電子非線性＋送回輸入面</b>後，就能執行迭代決策與聯想記憶。兩個示範都與右側「硬體誤差」滑桿即時連動。</p>
+        </div>
+
+        <div class="group">
+          <h3>A. 光學 Winner-Takes-All（10 通道側向抑制 W = I − 0.85/10 · 11ᵀ，3 片相位板）</h3>
+          <div class="controls">
+            <div class="group"><h3>輸入差距預設</h3><div class="chips" id="wta-presets"></div></div>
+          </div>
+        </div>
+        <div class="readout">
+          <div class="chart">
+            <h3>勝者通道佔比隨迭代收斂（藍：光學 WTA、灰虛線：無抑制平方律、橘：僅光強讀出）</h3>
+            <svg id="wta-chart" viewBox="0 0 320 200" role="img" aria-label="WTA 收斂曲線"></svg>
+          </div>
+          <div class="bench" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);">
+            <figure><canvas id="wta-det" width="256" height="256"></canvas><figcaption><strong>第 1 次偵測面光強</strong>白框為 10 個通道</figcaption></figure>
+            <div class="stats">
+              <div class="stat"><span>勝出判定</span><b id="wta-verdict">—</b><small id="wta-truth"></small></div>
+              <div class="stat"><span>達 90% 佔比所需迭代</span><b id="wta-iters">—</b><small id="wta-sq-iters"></small></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="note"><b>實測重點：</b>3 片相位板以 0.99992 保真度合成側向抑制矩陣，5% 差距下只需 <b>3.2 次</b>迭代即達 90% 勝出（無抑制平方律需 6.0 次）；若拔掉參考光只用光強 |u|²，負值被平方折回正值會導致錯誤率飆升。</div>
+
+        <div class="group" style="margin-top:6px">
+          <h3>B. 光學 Hopfield 聯想記憶（8 × 8 巨像素 = 64 神經元，偽逆權重矩陣，3 片相位板）</h3>
+          <div class="controls">
+            <div class="group"><h3>選擇記憶號誌</h3><div class="chips" id="hop-patterns"></div></div>
+            <label class="slider inline" for="hop-flip">隨機翻轉雜訊 <output id="hop-flip-out">20%</output>
+              <input type="range" id="hop-flip" min="0" max="40" step="5" value="20">
+            </label>
+            <button class="btn" id="hop-reroll" type="button">重新加雜訊</button>
+          </div>
+        </div>
+        <div class="bench six">
+          <figure><canvas id="hop-gt" width="128" height="128"></canvas><figcaption><strong>記憶目標</strong>8 × 8 雙極圖樣</figcaption></figure>
+          <figure><canvas id="hop-s0" class="draw" width="128" height="128"></canvas><figcaption><strong>受干擾輸入</strong>點擊可翻轉像素</figcaption></figure>
+          <figure><canvas id="hop-s1" width="128" height="128"></canvas><figcaption><strong>迭代 1</strong>重疊度 <b id="hop-m1">—</b></figcaption></figure>
+          <figure><canvas id="hop-s2" width="128" height="128"></canvas><figcaption><strong>迭代 2</strong>重疊度 <b id="hop-m2">—</b></figcaption></figure>
+          <figure><canvas id="hop-s3" width="128" height="128"></canvas><figcaption><strong>迭代 3</strong>重疊度 <b id="hop-m3">—</b></figcaption></figure>
+          <figure><canvas id="hop-sf" width="128" height="128"></canvas><figcaption><strong>最終收斂（t=6）</strong>重疊度 <b id="hop-mf">—</b></figcaption></figure>
+        </div>
+        <div class="note"><b>實測重點：</b>m=8（64 神經元）3 片相位板權重合成保真度達 <b>0.9999</b>，回想表現與數位偽逆完全一致（P=4 時 20% 翻轉達 <b>99%</b> 精確回想）。擴到 m=16（256 神經元、65,536 權重）時受限於 12,288 個相位參數，保真度飽和在 0.55，但 20% 翻轉仍能達到 <b>86.7%</b> 精確回想（數位 91.1%）。</div>
       </section>
 
       <!-- ============ feasibility ============ -->
       <section class="panel" id="panel-feasibility" role="tabpanel" aria-labelledby="tab-feasibility" hidden>
         <div class="intro">
           <h2>六項演算法，由易到難</h2>
-          <p>ODNN 在偵測器之前是純線性系統。<b>演算法越接近一次線性變換就越容易</b>，需要遞迴、逐點非線性或現場學習的項目，都得靠光電回授或可改寫的相位板補上。前兩名已做出 prototype，其餘四項與框架整合是紙上評估，還沒有實驗驗證。</p>
+          <p>ODNN 在偵測器之前是純線性系統。<b>演算法越接近一次線性變換就越容易</b>，需要遞迴、逐點非線性或現場學習的項目，都得靠光電回授或可改寫的相位板補上。目前除第 3 名 ICA 仍為紙上評估外，其餘項目與 FNO 對照皆已做出實驗 prototype。</p>
         </div>
         <div class="rank" id="rank"></div>
       </section>
@@ -600,16 +651,162 @@ aside.hw p { font-size: 12.5px; color: var(--muted); }
     $("op-kc").innerHTML = s;
   }
 
+  // ---------------------------------------------------------------- feedback (WTA + Hopfield)
+  const W_DATA = D.wta, H_DATA = D.hopfield;
+  const fb = {
+    wtaIdx: 1,
+    wtaLevels: W_DATA ? split(W_DATA.phase, W_DATA.layers) : null,
+    hopIdx: 0,
+    hopFlip: 20,
+    hopSeed: 7,
+    hopCustom: null,
+    hopLevels: H_DATA ? split(H_DATA.phase, H_DATA.layers) : null,
+    hopPats: H_DATA ? (() => { const r = S.b64bytes(H_DATA.patterns); return new Int8Array(r.buffer, r.byteOffset, r.length); })() : null,
+  };
+  function wtaStepOpt(x, ph, Kk, intensityOnly) {
+    const u = S.field(N);
+    W_DATA.boxes.forEach(([x0, y0, s], k) => {
+      for (let yy = y0; yy < y0 + s; yy++) for (let xx = x0; xx < x0 + s; xx++) u.re[yy * N + xx] = x[k];
+    });
+    const out = S.runStack(u, ph, Kk);
+    let y;
+    if (intensityOnly) {
+      const I = S.intensity(out);
+      y = W_DATA.boxes.map(([x0, y0, s]) => {
+        let sum = 0;
+        for (let yy = y0; yy < y0 + s; yy++) for (let xx = x0; xx < x0 + s; xx++) sum += I[yy * N + xx];
+        return sum;
+      });
+    } else {
+      const h = S.homodyne(out, W_DATA.theta, 1, false);
+      y = W_DATA.boxes.map(([x0, y0, s]) => {
+        let sum = 0;
+        for (let yy = y0; yy < y0 + s; yy++) for (let xx = x0; xx < x0 + s; xx++) sum += h[yy * N + xx];
+        const v = Math.max(0, sum / (s * s));
+        return v * v;
+      });
+    }
+    const tot = y.reduce((a, b) => a + b, 0) || 1;
+    return { next: y.map(v => v / tot), out };
+  }
+  function makeHopCorrupt() {
+    const m = H_DATA.m, sz = m * m;
+    const base = Float64Array.from(fb.hopPats.subarray(fb.hopIdx * sz, (fb.hopIdx + 1) * sz));
+    const cur = Float64Array.from(base);
+    const kFlip = Math.round(fb.hopFlip / 100 * sz);
+    const idx = Array.from({ length: sz }, (_, i) => i);
+    const r = rng(fb.hopSeed + fb.hopIdx * 101 + fb.hopFlip * 17);
+    for (let i = sz - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
+    for (let i = 0; i < kFlip; i++) cur[idx[i]] *= -1;
+    fb.hopCustom = cur;
+  }
+  function buildFeedback() {
+    if (!W_DATA || !H_DATA) return;
+    W_DATA.preset_names.forEach((name, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.id = "wta-p-" + i; b.textContent = name;
+      b.addEventListener("click", () => { fb.wtaIdx = i; renderFeedback(); });
+      $("wta-presets").appendChild(b);
+    });
+    H_DATA.classes_zh.forEach((name, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.id = "hop-p-" + i; b.textContent = name;
+      b.addEventListener("click", () => { fb.hopIdx = i; makeHopCorrupt(); renderFeedback(); });
+      $("hop-patterns").appendChild(b);
+    });
+    $("hop-flip").addEventListener("input", e => {
+      fb.hopFlip = +e.target.value; $("hop-flip-out").textContent = fb.hopFlip + "%";
+      makeHopCorrupt(); renderFeedback();
+    });
+    $("hop-reroll").addEventListener("click", () => { fb.hopSeed++; makeHopCorrupt(); renderFeedback(); });
+    $("hop-s0").addEventListener("pointerdown", e => {
+      const r = $("hop-s0").getBoundingClientRect(), m = H_DATA.m;
+      const x = Math.min(m - 1, Math.max(0, Math.floor((e.clientX - r.left) / r.width * m)));
+      const y = Math.min(m - 1, Math.max(0, Math.floor((e.clientY - r.top) / r.height * m)));
+      fb.hopCustom[y * m + x] *= -1;
+      renderFeedback();
+    });
+    makeHopCorrupt();
+  }
+  function renderFeedback() {
+    if (!W_DATA || !H_DATA) return;
+    const Kk = kernel();
+    // ---- WTA
+    const x0 = W_DATA.presets[fb.wtaIdx], win = W_DATA.preset_winners[fb.wtaIdx];
+    const phW = phases(fb.wtaLevels, 1), TMAX = 8;
+    const trOpt = [x0[win]], trSq = [x0[win]], trInt = [x0[win]];
+    let curO = x0.slice(), curS = x0.slice(), curI = x0.slice(), detOut = null;
+    let itOpt = TMAX, itSq = TMAX;
+    for (let t = 1; t <= TMAX; t++) {
+      const rO = wtaStepOpt(curO, phW, Kk, false);
+      if (t === 1) detOut = rO.out;
+      curO = rO.next; trOpt.push(curO[win]);
+      if (itOpt === TMAX && Math.max(...curO) >= 0.9) itOpt = t;
+      const sq = curS.map(v => v * v), ss = sq.reduce((a, b) => a + b, 0) || 1;
+      curS = sq.map(v => v / ss); trSq.push(curS[win]);
+      if (itSq === TMAX && Math.max(...curS) >= 0.9) itSq = t;
+      curI = wtaStepOpt(curI, phW, Kk, true).next; trInt.push(curI[win]);
+    }
+    const ctxW = paintI($("wta-det"), S.intensity(detOut));
+    W_DATA.boxes.forEach(([bx, by, bs]) => box(ctxW, $("wta-det"), bx, by, bs));
+    const predW = curO.indexOf(Math.max(...curO)), okW = predW === win;
+    $("wta-verdict").textContent = W_DATA.classes_zh[predW];
+    $("wta-verdict").className = okW ? "ok" : "bad";
+    $("wta-truth").textContent = okW ? "勝出正確（終值 " + pct(curO[predW]) + "）" : "誤判，正解為 " + W_DATA.classes_zh[win];
+    $("wta-iters").textContent = itOpt + " 次";
+    $("wta-sq-iters").textContent = "無側向抑制平方律需 " + itSq + " 次";
+    W_DATA.preset_names.forEach((_, i) => $("wta-p-" + i).setAttribute("aria-pressed", i === fb.wtaIdx));
+    // WTA SVG chart
+    const Xw = t => L + (W - L - R) * t / TMAX, Yw = v => T + (200 - T - B) * (1 - v);
+    let sw = `<line class="axis" x1="${L}" y1="${200 - B}" x2="${W - R}" y2="${200 - B}"/>`;
+    [0, 0.5, 0.9, 1].forEach(v => { const y = Yw(v); sw += `<line class="grid" x1="${L}" y1="${y}" x2="${W - R}" y2="${y}"/><text x="${L - 5}" y="${y + 3.5}" text-anchor="end">${Math.round(v * 100)}%</text>`; });
+    for (let t = 0; t <= TMAX; t += 2) sw += `<text x="${Xw(t)}" y="${200 - B + 13}" text-anchor="middle">${t}</text>`;
+    sw += `<text x="${W - R}" y="${200 - 2}" text-anchor="end">迭代次數</text>`;
+    sw += `<path class="series on" style="stroke:var(--m-narrow);stroke-dasharray:4 3" d="${path(trSq.map((v, t) => [Xw(t), Yw(v)]))}"/>`;
+    sw += `<path class="series on" style="stroke:var(--m-residual)" d="${path(trInt.map((v, t) => [Xw(t), Yw(v)]))}"/>`;
+    sw += `<path class="series on" style="stroke:var(--m-broad)" d="${path(trOpt.map((v, t) => [Xw(t), Yw(v)]))}"/>`;
+    $("wta-chart").innerHTML = sw;
+
+    // ---- Hopfield
+    const m = H_DATA.m, sz = m * m, blk = N / m;
+    const gt = Float64Array.from(fb.hopPats.subarray(fb.hopIdx * sz, (fb.hopIdx + 1) * sz));
+    const phH = phases(fb.hopLevels, 1);
+    const states = [Float64Array.from(fb.hopCustom)];
+    for (let t = 1; t <= 6; t++) {
+      const u = S.amplitudeField(states[t - 1], m, N);
+      const h = S.homodyne(S.runStack(u, phH, Kk), H_DATA.theta, 1, false);
+      const nxt = new Float64Array(sz);
+      for (let by = 0; by < m; by++) for (let bx = 0; bx < m; bx++) {
+        let sum = 0;
+        for (let dy = 0; dy < blk; dy++) for (let dx = 0; dx < blk; dx++) sum += h[(by * blk + dy) * N + bx * blk + dx];
+        nxt[by * m + bx] = sum >= 0 ? 1 : -1;
+      }
+      states.push(nxt);
+    }
+    const ov = s => { let a = 0; for (let i = 0; i < sz; i++) a += s[i] * gt[i]; return a / sz; };
+    paint($("hop-gt"), gt, m, MAP.gray, -1, 1);
+    paint($("hop-s0"), states[0], m, MAP.gray, -1, 1);
+    paint($("hop-s1"), states[1], m, MAP.gray, -1, 1);
+    paint($("hop-s2"), states[2], m, MAP.gray, -1, 1);
+    paint($("hop-s3"), states[3], m, MAP.gray, -1, 1);
+    paint($("hop-sf"), states[6], m, MAP.gray, -1, 1);
+    $("hop-m1").textContent = ov(states[1]).toFixed(2);
+    $("hop-m2").textContent = ov(states[2]).toFixed(2);
+    $("hop-m3").textContent = ov(states[3]).toFixed(2);
+    $("hop-mf").textContent = ov(states[6]).toFixed(2);
+    H_DATA.classes_zh.forEach((_, i) => $("hop-p-" + i).setAttribute("aria-pressed", i === fb.hopIdx));
+  }
+
   // ---------------------------------------------------------------- feasibility ranking
   const RANK = [
-    ["0", "基礎：交通號誌分類", 1, "3 片相位板，10 個偵測區，取最亮者", "測試準確率 100%（合成的十類號誌）。只有約 1% 的光落在偵測區。", "無"],
+    ["0", "基礎：交通號誌分類", 1, "3 片相位板，10 個偵測區，取最亮者", "測試準確率 100%（合成的十類號誌）。只有約 1.0% 的光落在偵測區。", "無"],
     ["1", "PCA 影像編碼與解碼", 1, "線性自編碼器：2 + 2 片相位板，中間 16 像素瓶頸，homodyne 讀出", "MSE 0.0191，介於 PCA-16 的 0.0202 與 PCA-32 的 0.0121 之間。編碼容易，光學解碼才是瓶頸；光效率 1.6%。", "homodyne 參考光"],
-    ["2", "線性 PDE 神經算子（PINN）", 1, "4f 架構，傅立葉面相位板就是轉移函數", "平滑輸入誤差 6.3%。寬頻訓練後點光源 11%、平滑輸入 8.4%；無標籤的 Ritz loss 為 10% 與 6.8%。非線性 PDE 需要額外的非線性層。", "homodyne 參考光"],
+    ["2", "PDE 神經算子（線性＋非線性）", 1, "4f 傅立葉濾波（線性）；雙級繞射＋全光 Kerr 或光電 tanh（非線性）", "線性 PDE 擴大相位板至 96×96 後寬頻誤差 16.0% → 4.9%（無標籤 Ritz 5.3%，光效率 97.2%）。非線性 u−4∇²u+1.5u³=f：線性 ODNN 32.8% → 全光 Kerr 24.8% → 光電混合 15.6%（Ritz 17.6%），對照數位 FNO-2D 為 3.9%。", "homodyne 參考光（非線性需中繼層）"],
     ["3", "ICA 盲訊號分離", 0, "與 PCA 相同的光路，訓練目標改成最大化非高斯性（峰度）", "解混是線性變換，光學上可行。高階統計量只能在電腦端計算，所以訓練仍是離線的。", "homodyne 參考光"],
-    ["4", "Winner-Takes-All 決策", 0, "偵測器的平方律加上正規化回授 x ← x² / Σx²，光學部分負責側向抑制", "競爭需要增益與迭代，純被動的繞射做不到，必須加光電回授迴路。", "光電回授迴路"],
-    ["5", "Hopfield 聯想記憶", 0, "用繞射層合成權重矩陣，homodyne 取符號後送回輸入面", "需要遞迴與逐點的符號非線性。以 16 × 16 巨像素當神經元時，容量與權重合成的精度都受限。", "光電回授迴路"],
-    ["6", "BCM 學習規則", 0, "局部更新量 = 前向光場 × 由偵測器回傳的相位共軛光場，搭配滑動閾值", "要在每一層原位量測光場，相位板也必須能即時改寫（SLM）。硬體需求最高。", "原位量測與可改寫相位板"],
-    ["—", "NVIDIA PhysicsNeMo", 0, "把 ODNN 包成自訂 Module，用 FNO 當數位對照組", "它是框架而不是演算法，屬於整合工作。本機安裝尚未驗證。", "無"],
+    ["4", "Winner-Takes-All 決策", 1, "3 片相位板合成側向抑制矩陣 I−(0.85/10)·11ᵀ＋homodyne 整流平方回授", "矩陣保真度 0.99992（光效率 9.1%）。5% 差距 100% 勝出且只需 3.2 次迭代（無抑制需 6.0 次）；1% 差距降至 86%（受 0.89% 矩陣誤差限制）；純光強讀出因負值折返失敗（40%）。", "homodyne＋光電回授迴路"],
+    ["5", "Hopfield 聯想記憶", 1, "3 片相位板合成偽逆權重矩陣，巨像素 homodyne 取符號回授", "m=8（64 神經元）保真度 0.9999，與數位偽逆完全一致（P=4 在 20% 翻轉下 99% 精確回想）。m=16（256 神經元）受相位參數上限影響保真度飽和在 0.55，但 20% 翻轉仍達 86.7% 精確回想（數位 91.1%）。", "homodyne＋光電回授迴路"],
+    ["6", "BCM 局部學習規則", 1, "正規化偵測佔比 y_c=E_c/ΣE_j 搭配滑動閾值，相位共軛回傳算局部梯度 e=−2 Im(t·a·q)", "光學伴隨梯度與 autograd 誤差僅 2.45×10⁻⁷。無標籤 4 類號誌：未正規化直接崩潰（25%）；正規化＋零均值達 100% 準確率（5 個隨機種子平均 90%，8-bit SLM 與 50% 干涉雜訊下仍達 100%）。", "原位干涉量測＋可改寫 SLM"],
+    ["—", "NVIDIA PhysicsNeMo / FNO 對照", 1, "odnn/physicsnemo_bridge.py 封裝 PhysicsNeMo Module 介面與 PyTorch FNO-2D 對照組", "本機 Apple Silicon CPU 未安裝 physicsnemo，以相容 nn.Module 介面驗證全部 96/128 算子實驗，並完成數位 FNO-2D（263k 參數，非線性 PDE 誤差 3.9%）頭對頭對照。", "無（GPU 環境可無縫啟用）"],
   ];
   function buildRank() {
     $("rank").innerHTML = RANK.map(([n, name, done, how, result, extra]) => `<article><span class="n">${n}</span>
@@ -618,7 +815,7 @@ aside.hw p { font-size: 12.5px; color: var(--muted); }
   }
 
   // ---------------------------------------------------------------- tabs and wiring
-  const RENDER = { classify: renderClassifier, pca: renderPCA, operator: renderOperator, feasibility: () => {} };
+  const RENDER = { classify: renderClassifier, pca: renderPCA, operator: renderOperator, feedback: renderFeedback, feasibility: () => {} };
   let active = "classify";
   function show(tab) {
     if (!RENDER[tab]) tab = "classify";
@@ -644,7 +841,7 @@ aside.hw p { font-size: 12.5px; color: var(--muted); }
   });
   if (window.matchMedia("(max-width: 880px)").matches) $("hw").open = false;
 
-  buildClassifier(); buildPCA(); buildOperator(); buildRank();
+  buildClassifier(); buildPCA(); buildOperator(); buildFeedback(); buildRank();
   show(location.hash.slice(1) || "classify");
 })();
 </script>

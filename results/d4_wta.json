@@ -1,0 +1,212 @@
+{
+  "k": 10,
+  "beta": 0.85,
+  "layers": 3,
+  "neurons": 12288,
+  "steps": 800,
+  "matrix_fidelity": 0.9999207854270935,
+  "matrix_fidelity_8bit": 0.9999147057533264,
+  "matrix_rel_frob_err": 0.008907646872103214,
+  "theta": -0.4342099130153656,
+  "scale": 0.6570892930030823,
+  "optical_efficiency_detectors": 0.09054180979728699,
+  "optical_efficiency_plane": 0.6096004247665405,
+  "sweep_by_margin": {
+    "0.01": {
+      "pure_square_law": {
+        "winner_acc": 1.0,
+        "mean_steps_to_90pct": 8.0,
+        "mean_dom_step3": 0.2751222848892212,
+        "mean_dom_final": 1.0,
+        "converged_frac": 1.0
+      },
+      "digital_wta": {
+        "winner_acc": 1.0,
+        "mean_steps_to_90pct": 5.0,
+        "mean_dom_step3": 0.6205949187278748,
+        "mean_dom_final": 1.0,
+        "converged_frac": 1.0
+      },
+      "optical_wta_homodyne": {
+        "winner_acc": 0.8600000143051147,
+        "mean_steps_to_90pct": 5.15500020980835,
+        "mean_dom_step3": 0.623684823513031,
+        "mean_dom_final": 1.0,
+        "converged_frac": 1.0
+      },
+      "optical_wta_8bit": {
+        "winner_acc": 0.8600000143051147,
+        "mean_steps_to_90pct": 5.099999904632568,
+        "mean_dom_step3": 0.6245748400688171,
+        "mean_dom_final": 1.0,
+        "converged_frac": 1.0
+      },
+      "optical_wta_intensity": {
+        "winner_acc": 0.4000000059604645,
+        "mean_steps_to_90pct": 12.0,
+        "mean_dom_step3": 0.49983587861061096,
+        "mean_dom_final": 0.8725071549415588,
+        "converged_frac": 0.0
+      }
+    },
+    "0.02": {
+      "pure_square_law": {
+        "winner_acc": 1.0,
+        "mean_steps_to_90pct": 7.0,
+        "mean_dom_step3": 0.27891799807548523,
+        "mean_dom_final": 1.0,
+        "converged_frac": 1.0
+      },
+      "digital_wta": {
+        "winner_acc": 1.0,
+        "mean_steps_to_90pct": 4.159999847412109,
+        "mean_dom_step3": 0.7357750535011292,
+        "mean_dom_final": 1.0,
+        "converged_frac": 1.0
+      },
+      "optical_wta_homodyne": {
+        "winner_acc": 1.0,
+        "mean_steps_to_90pct": 4.53000020980835,
+        "mean_dom_step3": 0.7135601043701172,
+        "mean_dom_final": 1.0,
+        "converged_frac": 1.0
+      },
+      "optical_wta_8bit": {
+        "winner_acc": 1.0,
+        "mean_steps_to_90pct": 4.510000228881836,
+        "mean_dom_step3": 0.7142460346221924,
+        "mean_dom_final": 1.0,
+        "converged_frac": 1.0
+      },
+      "optical_wta_intensity": {
+        "winner_acc": 0.36000001430511475,
+        "mean_steps_to_90pct": 12.0,
+        "mean_dom_step3": 0.5086312890052795,
+        "mean_dom_final": 0.8719111680984497,
+        "converged_frac": 0.0
+      }
+    },
+    "0.05": {
+      "pure_square_law": {
+        "winner_acc": 1.0,
+        "mean_steps_to_90pct": 6.0,
+        "mean_dom_step3": 0.2982810139656067,
+        "mean_dom_final": 1.0,
+        "converged_frac": 1.0
+      },
+      "digital_wta": {
+        "winner_acc": 1.0,
+        "mean_steps_to_90pct": 3.0450000762939453,
+        "mean_dom_step3": 0.942169189453125,
+        "mean_dom_final": 1.0,
+        "converged_frac": 1.0
+      },
+      "optical_wta_homodyne": {
+        "winner_acc": 1.0,
+        "mean_steps_to_90pct": 3.240000009536743,
+        "mean_dom_step3": 0.9254183769226074,
+        "mean_dom_final": 1.0,
+        "converged_frac": 1.0
+      },
+      "optical_wta_8bit": {
+        "winner_acc": 1.0,
+        "mean_steps_to_90pct": 3.234999895095825,
+        "mean_dom_step3": 0.9250028729438782,
+        "mean_dom_final": 1.0,
+        "converged_frac": 1.0
+      },
+      "optical_wta_intensity": {
+        "winner_acc": 0.4000000059604645,
+        "mean_steps_to_90pct": 12.0,
+        "mean_dom_step3": 0.5348502397537231,
+        "mean_dom_final": 0.8715161085128784,
+        "converged_frac": 0.0
+      }
+    },
+    "0.1": {
+      "pure_square_law": {
+        "winner_acc": 1.0,
+        "mean_steps_to_90pct": 5.150000095367432,
+        "mean_dom_step3": 0.33476608991622925,
+        "mean_dom_final": 1.0,
+        "converged_frac": 1.0
+      },
+      "digital_wta": {
+        "winner_acc": 1.0,
+        "mean_steps_to_90pct": 2.684999942779541,
+        "mean_dom_step3": 0.9997231960296631,
+        "mean_dom_final": 1.0,
+        "converged_frac": 1.0
+      },
+      "optical_wta_homodyne": {
+        "winner_acc": 1.0,
+        "mean_steps_to_90pct": 2.880000114440918,
+        "mean_dom_step3": 0.9992678165435791,
+        "mean_dom_final": 1.0,
+        "converged_frac": 1.0
+      },
+      "optical_wta_8bit": {
+        "winner_acc": 1.0,
+        "mean_steps_to_90pct": 2.884999990463257,
+        "mean_dom_step3": 0.9992920756340027,
+        "mean_dom_final": 1.0,
+        "converged_frac": 1.0
+      },
+      "optical_wta_intensity": {
+        "winner_acc": 0.46000000834465027,
+        "mean_steps_to_90pct": 12.0,
+        "mean_dom_step3": 0.5176780223846436,
+        "mean_dom_final": 0.8716792464256287,
+        "converged_frac": 0.0
+      }
+    },
+    "0.2": {
+      "pure_square_law": {
+        "winner_acc": 1.0,
+        "mean_steps_to_90pct": 4.684999942779541,
+        "mean_dom_step3": 0.5067071318626404,
+        "mean_dom_final": 1.0,
+        "converged_frac": 1.0
+      },
+      "digital_wta": {
+        "winner_acc": 1.0,
+        "mean_steps_to_90pct": 2.0,
+        "mean_dom_step3": 1.0,
+        "mean_dom_final": 1.0,
+        "converged_frac": 1.0
+      },
+      "optical_wta_homodyne": {
+        "winner_acc": 1.0,
+        "mean_steps_to_90pct": 2.0,
+        "mean_dom_step3": 1.0,
+        "mean_dom_final": 1.0,
+        "converged_frac": 1.0
+      },
+      "optical_wta_8bit": {
+        "winner_acc": 1.0,
+        "mean_steps_to_90pct": 2.0,
+        "mean_dom_step3": 1.0,
+        "mean_dom_final": 1.0,
+        "converged_frac": 1.0
+      },
+      "optical_wta_intensity": {
+        "winner_acc": 1.0,
+        "mean_steps_to_90pct": 12.0,
+        "mean_dom_step3": 0.7016216516494751,
+        "mean_dom_final": 0.8755850195884705,
+        "converged_frac": 0.0
+      }
+    }
+  },
+  "classifier_cascade": {
+    "input_noise_sigma": 0.35,
+    "raw_classifier_acc": 0.9509999752044678,
+    "raw_mean_top1_share": 0.3023388385772705,
+    "raw_mean_top1_minus_top2": 0.1823550909757614,
+    "after_optical_wta_acc": 0.9509999752044678,
+    "after_optical_wta_mean_top1_share": 0.9990738034248352,
+    "optical_wta_agrees_with_argmax": 0.996999979019165,
+    "mean_steps_to_90pct": 1.472000002861023
+  },
+  "total_seconds": 28.7
+}
