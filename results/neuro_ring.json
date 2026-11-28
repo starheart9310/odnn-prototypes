@@ -1,0 +1,23 @@
+{
+  "k": 16,
+  "j0": -0.55,
+  "j1": 1.65,
+  "radius": 21.0,
+  "patch_size": 5,
+  "fidelity": 0.9999666810035706,
+  "fidelity_8bit": 0.9999556541442871,
+  "fidelity_2bit": 0.9540284872055054,
+  "theta_8bit": -0.04435136914253235,
+  "scale_8bit": 0.5120047926902771,
+  "eff_det": 0.5142830014228821,
+  "eff_plane": 0.7765082120895386,
+  "drift_8bit": {
+    "mean_abs_drift_deg": 0.6317138671875,
+    "max_abs_drift_deg": 1.868316650390625
+  },
+  "drift_2bit": {
+    "mean_abs_drift_deg": 21.665098190307617,
+    "max_abs_drift_deg": 49.96348571777344
+  },
+  "elapsed_s": 14.3
+}

@@ -225,7 +225,41 @@
     return new Uint8Array(Buffer.from(s, "base64"));
   }
 
-  const api = { fft2, makeKernel, field, propagate, applyPhase, runStack, amplitudeField, intensity, power,
+  /**
+   * In-situ optical phase-conjugate adjoint (exact physical mirror of insitu_optical_eligibility).
+   * Injects gOut^* backward through the exact same passive masks and free-space kernel K.
+   * Returns { out, planes, backPlanes, grads } where:
+   *   planes[l]     = forward complex field a_l arriving at mask l
+   *   backPlanes[l] = backward phase-conjugate complex field q_l arriving at mask l
+   *   grads[l]      = local interference eligibility -2 Im(exp(i phi_l) * a_l * q_l)
+   */
+  function opticalAdjoint(uIn, gOut, phases, K) {
+    const L = phases.length, n2 = K.n * K.n;
+    const fwd = runStack({ re: uIn.re.slice(), im: uIn.im.slice() }, phases, K, true);
+    // Start backward wave at detector plane: q = gOut^*
+    let q = { re: gOut.re.slice(), im: new Float64Array(n2) };
+    for (let i = 0; i < n2; i++) q.im[i] = -gOut.im[i];
+    const backPlanes = new Array(L);
+    const grads = new Array(L);
+    for (let l = L - 1; l >= 0; l--) {
+      q = propagate(q, K);
+      backPlanes[l] = { re: q.re.slice(), im: q.im.slice() };
+      const a = fwd.planes[l], phi = phases[l], g = new Float64Array(n2);
+      for (let i = 0; i < n2; i++) {
+        const c = Math.cos(phi[i]), s = Math.sin(phi[i]);
+        // t * a
+        const tar = c * a.re[i] - s * a.im[i];
+        const tai = c * a.im[i] + s * a.re[i];
+        // Im((t * a) * q)
+        g[i] = -2 * (tar * q.im[i] + tai * q.re[i]);
+      }
+      grads[l] = g;
+      applyPhase(q, phi);
+    }
+    return { out: fwd.out, planes: fwd.planes, backPlanes, grads };
+  }
+
+  const api = { fft2, makeKernel, field, propagate, applyPhase, runStack, opticalAdjoint, amplitudeField, intensity, power,
                 homodyne, maskPhases, solveScreenedPoisson, transferProfile, relL2, b64bytes };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.ODNN = api;

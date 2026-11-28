@@ -1,0 +1,68 @@
+{
+  "m": 8,
+  "N": 64,
+  "P": 6,
+  "pattern_keys": [
+    "ring",
+    "plus",
+    "cross",
+    "quads",
+    "stripes",
+    "letter_h"
+  ],
+  "mean_abs_corr": 0.10833333432674408,
+  "max_abs_corr": 0.5,
+  "L3": {
+    "layers": 3,
+    "neurons": 12288,
+    "fidelity": 0.9999361634254456,
+    "fidelity_8bit": 0.9998198747634888,
+    "rel_frob_err": 0.007993707433342934,
+    "theta": -3.007000684738159,
+    "theta_8bit": -3.0081634521484375,
+    "optical_efficiency": 0.3075576722621918
+  },
+  "L1": {
+    "layers": 1,
+    "neurons": 4096,
+    "fidelity": 0.6301888823509216,
+    "fidelity_8bit": 0.6265572905540466,
+    "rel_frob_err": 0.7660455703735352,
+    "theta": 2.2430834770202637,
+    "theta_8bit": 2.244649887084961,
+    "optical_efficiency": 0.5600520968437195
+  },
+  "recall_vs_flips": {
+    "0": {
+      "digital_pinv": 1.0,
+      "digital_hebb": 1.0,
+      "optical_L3_8bit": 1.0,
+      "optical_L1_8bit": 1.0
+    },
+    "10": {
+      "digital_pinv": 1.0,
+      "digital_hebb": 0.9833333492279053,
+      "optical_L3_8bit": 1.0,
+      "optical_L1_8bit": 0.987500011920929
+    },
+    "20": {
+      "digital_pinv": 0.9958333373069763,
+      "digital_hebb": 0.9208333492279053,
+      "optical_L3_8bit": 0.9958333373069763,
+      "optical_L1_8bit": 0.9541666507720947
+    },
+    "30": {
+      "digital_pinv": 0.9541666507720947,
+      "digital_hebb": 0.7208333611488342,
+      "optical_L3_8bit": 0.9541666507720947,
+      "optical_L1_8bit": 0.8541666865348816
+    },
+    "40": {
+      "digital_pinv": 0.2541666626930237,
+      "digital_hebb": 0.22083333134651184,
+      "optical_L3_8bit": 0.26249998807907104,
+      "optical_L1_8bit": 0.30000001192092896
+    }
+  },
+  "elapsed_s": 40.2
+}
