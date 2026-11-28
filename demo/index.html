@@ -1,0 +1,650 @@
+<meta charset="utf-8">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>ODNN 光學繞射實驗台</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an optical bench. Each demo is one beam path read left to right as a row of dark
+   "screens" (what a camera would see at that plane); controls sit above it, hardware errors beside it. */
+:root {
+  --bg: #e9edf1;        /* anodised aluminium */
+  --surface: #f7f9fb;
+  --ink: #17212b;
+  --muted: #586675;
+  --line: #c9d1d9;
+  --beam: #0b8a4b;      /* 532 nm */
+  --beam-soft: #d5ecdf;
+  --screen: #0a0e13;
+  --bad: #b4441a;
+  --m-narrow: #6f7b89;
+  --m-residual: #c9602f;
+  --m-broad: #2f63c9;
+  --m-ritz: #1f8f5c;
+  --display: "Space Grotesk", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --body: "Inter", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f141a; --surface: #171e26; --ink: #e4eaf0; --muted: #95a3b1; --line: #2b3541;
+    --beam: #3ccf86; --beam-soft: #173527; --screen: #05080b; --bad: #f08a5d;
+    --m-narrow: #9aa6b3; --m-residual: #f08a5d; --m-broad: #6f9bf2; --m-ritz: #3ccf86;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f141a; --surface: #171e26; --ink: #e4eaf0; --muted: #95a3b1; --line: #2b3541;
+  --beam: #3ccf86; --beam-soft: #173527; --screen: #05080b; --bad: #f08a5d;
+  --m-narrow: #9aa6b3; --m-residual: #f08a5d; --m-broad: #6f9bf2; --m-ritz: #3ccf86;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; text-wrap: balance; line-height: 1.2; }
+h1 { font-size: 30px; letter-spacing: -0.01em; }
+h2 { font-size: 21px; }
+h3 { font-size: 12px; font-family: var(--body); font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+p { margin: 0; }
+.num, .spec, figcaption b, .stat b, .bar-val { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+header.top { display: flex; flex-direction: column; gap: 10px; }
+.lede { max-width: 62ch; color: var(--muted); }
+.spec { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12.5px; color: var(--muted); }
+.spec span b { color: var(--ink); font-weight: 500; }
+
+nav.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 22px; border-bottom: 1px solid var(--line); }
+nav.tabs button { font: 500 14.5px var(--body); color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent;
+  padding: 9px 12px; margin-bottom: -1px; cursor: pointer; }
+nav.tabs button:hover { color: var(--ink); }
+nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--beam); }
+:focus-visible { outline: 2px solid var(--beam); outline-offset: 2px; }
+
+.work { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 28px; margin-top: 22px; align-items: start; }
+.work.solo { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 880px) { .work { grid-template-columns: minmax(0, 1fr); } .work > aside { order: -1; } }
+section.panel { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.intro { display: flex; flex-direction: column; gap: 6px; }
+.intro p { max-width: 68ch; color: var(--muted); }
+.intro p b { color: var(--ink); font-weight: 600; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: flex-end; }
+.group { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.picker { display: grid; gap: 5px; }
+.picker.signs { grid-template-columns: repeat(10, 44px); }
+.picker.faces { grid-template-columns: repeat(10, 36px); }
+@media (max-width: 560px) { .picker.signs { grid-template-columns: repeat(5, 44px); } .picker.faces { grid-template-columns: repeat(7, 36px); } }
+.picker button { padding: 0; border: 1px solid var(--line); background: var(--screen); cursor: pointer; line-height: 0; border-radius: 3px; }
+.picker button canvas { width: 100%; aspect-ratio: 1; image-rendering: pixelated; border-radius: 2px; }
+.picker button[aria-pressed="true"] { border-color: var(--beam); box-shadow: 0 0 0 2px var(--beam); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button, .btn { font: 500 13px var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  padding: 5px 11px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+.chips button:hover, .btn:hover { border-color: var(--muted); }
+.chips button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chips .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.slider { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; font-size: 13px; }
+.slider input { grid-column: 1 / -1; width: 100%; accent-color: var(--beam); margin: 0; }
+.slider output { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+.slider.inline { width: 170px; }
+
+/* the beam path */
+.bench { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 16px 14px; align-items: start; }
+.bench.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bench.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.bench.six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1040px) { .bench.six { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .bench, .bench.four, .bench.five, .bench.six { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+figure { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+figure canvas { width: 100%; max-width: 100%; aspect-ratio: 1; background: var(--screen); image-rendering: pixelated; border-radius: 3px; display: block; }
+figure canvas.draw { cursor: crosshair; touch-action: none; }
+figcaption { font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+figcaption strong { display: block; color: var(--ink); font-weight: 600; font-size: 13px; }
+figcaption b { color: var(--ink); font-weight: 500; }
+.masks { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.masks canvas { width: 72px; height: 72px; image-rendering: pixelated; border-radius: 3px; background: var(--screen); }
+.masks p { font-size: 12.5px; color: var(--muted); max-width: 44ch; }
+
+.readout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px 30px; align-items: start; }
+@media (max-width: 700px) { .readout { grid-template-columns: minmax(0, 1fr); } }
+.bars { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 5px 10px; align-items: center; font-size: 13px; }
+.bars .track { height: 10px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.bars .fill { height: 100%; background: var(--muted); width: 0; }
+.bars .win .fill { background: var(--beam); }
+.bars .name.win { font-weight: 600; }
+.bars .name .truth { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; margin-left: 5px; }
+.bar-val { font-size: 12px; color: var(--muted); text-align: right; }
+.stats { display: flex; flex-direction: column; gap: 12px; }
+.stats.row { flex-direction: row; flex-wrap: wrap; gap: 14px 48px; }
+.stat { display: flex; flex-direction: column; gap: 1px; }
+.stat span { font-size: 12.5px; color: var(--muted); }
+.stat b { font-size: 26px; font-weight: 500; line-height: 1.15; }
+.stat b.ok { color: var(--beam); } .stat b.bad { color: var(--bad); }
+.stat small { font-size: 12.5px; color: var(--muted); }
+.note { font-size: 13px; color: var(--muted); max-width: 70ch; border-top: 1px solid var(--line); padding-top: 12px; }
+.note b { color: var(--ink); font-weight: 600; }
+
+.codegrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; aspect-ratio: 1; background: var(--screen); padding: 3px; border-radius: 3px; }
+.codegrid button { border: 0; padding: 0; cursor: pointer; border-radius: 1px; position: relative; min-width: 0; }
+.codegrid button[aria-pressed="false"] { background: var(--screen) !important; outline: 1px dashed var(--muted); outline-offset: -2px; }
+.codegrid button[aria-pressed="false"]::after { content: "×"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font: 14px var(--mono); }
+
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 26px; }
+@media (max-width: 700px) { .charts { grid-template-columns: minmax(0, 1fr); } }
+.chart { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart p { font-size: 12.5px; color: var(--muted); }
+svg .axis { stroke: var(--line); stroke-width: 1; fill: none; }
+svg .grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 3; fill: none; }
+svg text { fill: var(--muted); font: 10.5px var(--mono); }
+svg .target { stroke: var(--ink); stroke-width: 2.2; fill: none; }
+svg .series { fill: none; stroke-width: 1.3; opacity: 0.45; }
+svg .series.on { stroke-width: 2.4; opacity: 1; }
+svg .pt { opacity: 0.45; } svg .pt.on { opacity: 1; }
+
+aside.hw { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; }
+aside.hw summary { cursor: pointer; font: 600 12px var(--body); color: var(--muted); letter-spacing: 0.04em; }
+aside.hw .stack { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+aside.hw p { font-size: 12.5px; color: var(--muted); }
+
+.rank { display: flex; flex-direction: column; }
+.rank article { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 14px; padding: 16px 0; border-top: 1px solid var(--line); }
+.rank article:last-child { border-bottom: 1px solid var(--line); }
+.rank .n { font: 500 22px var(--mono); color: var(--muted); line-height: 1.2; }
+.rank .head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+.rank h2 { font-size: 17px; }
+.pill { font: 600 11.5px var(--body); padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.pill.done { background: var(--beam-soft); border-color: transparent; color: var(--beam); }
+.rank dl { grid-column: 2; display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 3px 12px; margin: 4px 0 0; font-size: 13.5px; max-width: 86ch; }
+.rank dt { color: var(--muted); } .rank dd { margin: 0; }
+@media (max-width: 560px) { .rank dl { grid-template-columns: minmax(0, 1fr); } .rank dt { margin-top: 5px; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>ODNN 光學繞射實驗台</h1>
+    <p class="lede">光穿過幾片相位板，繞射本身就完成了計算。這裡的每張光場圖都是瀏覽器用角譜法即時算出來的，相位板是在電腦上訓練好、量化成 8-bit 的版本。</p>
+    <div class="spec" aria-label="光學參數">
+      <span>波長 <b>532 nm</b></span><span>像素 <b>16 µm</b></span><span>每片 <b>64 × 64</b></span>
+      <span>層距 <b>30 mm</b></span><span>孔徑 <b>1.02 mm</b></span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="示範項目">
+    <button role="tab" id="tab-classify" data-tab="classify">號誌分類</button>
+    <button role="tab" id="tab-pca" data-tab="pca">PCA 編碼解碼</button>
+    <button role="tab" id="tab-operator" data-tab="operator">PDE 神經算子</button>
+    <button role="tab" id="tab-feasibility" data-tab="feasibility">六項演算法可行性</button>
+  </nav>
+
+  <div class="work" id="work">
+    <div>
+      <!-- ============ classifier ============ -->
+      <section class="panel" id="panel-classify" role="tabpanel" aria-labelledby="tab-classify">
+        <div class="intro">
+          <h2>三片相位板辨識十種交通號誌</h2>
+          <p>影像以振幅寫在輸入面，經過三片相位板後落在偵測面。十個偵測區各代表一類，<b>最亮的那一區就是答案</b>。整條光路沒有任何電子運算。</p>
+        </div>
+        <div class="controls">
+          <div class="group">
+            <h3>選一個號誌（再點一次換樣本）</h3>
+            <div class="picker signs" id="cls-picker"></div>
+          </div>
+          <label class="slider inline" for="cls-noise">雜訊 <output id="cls-noise-out">0</output>
+            <input type="range" id="cls-noise" min="0" max="0.6" step="0.02" value="0">
+          </label>
+          <button class="btn" id="cls-reset" type="button">還原遮擋</button>
+        </div>
+        <div class="bench five">
+          <figure><canvas id="cls-in" class="draw" width="256" height="256"></canvas>
+            <figcaption><strong>輸入面</strong>在圖上拖曳可以遮住一部分</figcaption></figure>
+          <figure><canvas id="cls-p0" width="256" height="256"></canvas><figcaption><strong>到達相位板 1</strong>光強</figcaption></figure>
+          <figure><canvas id="cls-p1" width="256" height="256"></canvas><figcaption><strong>到達相位板 2</strong>光強</figcaption></figure>
+          <figure><canvas id="cls-p2" width="256" height="256"></canvas><figcaption><strong>到達相位板 3</strong>光強</figcaption></figure>
+          <figure><canvas id="cls-out" width="256" height="256"></canvas><figcaption><strong>偵測面</strong>白框是十個偵測區</figcaption></figure>
+        </div>
+        <div class="readout">
+          <div class="group"><h3>各偵測區收到的光（占十區總和）</h3><div class="bars" id="cls-bars"></div></div>
+          <div class="stats">
+            <div class="stat"><span>判定</span><b id="cls-verdict">—</b><small id="cls-truth"></small></div>
+            <div class="stat"><span>落在偵測區的光</span><b id="cls-eff">—</b><small>其餘的光散到偵測區之外</small></div>
+          </div>
+        </div>
+        <div class="masks">
+          <canvas id="cls-m0" width="64" height="64"></canvas><canvas id="cls-m1" width="64" height="64"></canvas><canvas id="cls-m2" width="64" height="64"></canvas>
+          <p>訓練出來的三片相位板（色相代表 0 到 2π 的相位）。每個像素是一個神經元，共 12,288 個。</p>
+        </div>
+        <p class="note"><b>訓練結果：</b>測試準確率 100%（1,000 張）。號誌是程式合成的十類圖形，不是實拍照片，所以這個數字只說明訓練流程可行。各面的光強各自正規化後顯示。</p>
+      </section>
+
+      <!-- ============ PCA ============ -->
+      <section class="panel" id="panel-pca" role="tabpanel" aria-labelledby="tab-pca" hidden>
+        <div class="intro">
+          <h2>把影像壓進 16 個像素再還原</h2>
+          <p>編碼器的兩片相位板把影像聚到中央 4 × 4 的開孔，<b>只有這 16 個像素的光能通過</b>。解碼器的兩片相位板再把它展開成影像，以 homodyne 讀出。線性自編碼器學到的子空間等同 PCA。</p>
+        </div>
+        <div class="controls">
+          <div class="group"><h3>測試影像</h3><div class="picker faces" id="pca-picker"></div></div>
+          <button class="btn" id="pca-open" type="button">打開全部通道</button>
+        </div>
+        <div class="bench six">
+          <figure><canvas id="pca-in" width="256" height="256"></canvas><figcaption><strong>輸入</strong>32 × 32</figcaption></figure>
+          <figure><canvas id="pca-bn" width="256" height="256"></canvas><figcaption><strong>瓶頸面（擋板前）</strong>白框內才會通過</figcaption></figure>
+          <figure><div class="codegrid" id="pca-code"></div><figcaption><strong>16 個編碼像素</strong>點一下可以擋掉該通道</figcaption></figure>
+          <figure><canvas id="pca-out" width="256" height="256"></canvas><figcaption><strong>ODNN 還原</strong>MSE <b id="pca-mse">—</b></figcaption></figure>
+          <figure><canvas id="pca-k" width="256" height="256"></canvas><figcaption><strong>PCA-16</strong>MSE <b id="pca-mse-k">—</b></figcaption></figure>
+          <figure><canvas id="pca-2k" width="256" height="256"></canvas><figcaption><strong>PCA-32</strong>MSE <b id="pca-mse-2k">—</b></figcaption></figure>
+        </div>
+        <div class="readout">
+          <p class="note" style="border:0;padding:0"><b>怎麼比才公平：</b>16 個像素各帶實部與虛部，等於 32 個實數，所以 ODNN 應該落在 PCA-16 與 PCA-32 之間。測試集 1,000 張的平均 MSE 是 ODNN 0.0191、PCA-16 0.0202、PCA-32 0.0121。編碼子空間其實接近 PCA-32，差距主要來自光學解碼器。</p>
+          <div class="stats">
+            <div class="stat"><span>通過瓶頸的光</span><b id="pca-tx">—</b><small>其餘被擋板吸收，這是此架構光效率低的原因</small></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ operator ============ -->
+      <section class="panel" id="panel-operator" role="tabpanel" aria-labelledby="tab-operator" hidden>
+        <div class="intro">
+          <h2>用光解一個偏微分方程</h2>
+          <p>方程是 u − κ∇²u = f（熱傳導的一步隱式解，κ = 4 px²）。把熱源 f 寫在輸入面，<b>光走完 12 cm 後偵測面上就是解 u</b>。三片相位板排成透鏡、傅立葉面濾波、透鏡。</p>
+        </div>
+        <div class="controls">
+          <div class="group"><h3>相位板是怎麼訓練的</h3><div class="chips" id="op-models"></div></div>
+          <div class="group"><h3>熱源 f</h3><div class="chips" id="op-inputs"></div></div>
+        </div>
+        <div class="controls">
+          <div class="group"><h3>在輸入面上畫</h3>
+            <div class="chips" id="op-brush">
+              <button type="button" data-sign="1" aria-pressed="true">＋ 熱源</button>
+              <button type="button" data-sign="-1" aria-pressed="false">－ 冷源</button>
+              <button type="button" id="op-clear">清空</button>
+            </div>
+          </div>
+          <label class="slider inline" for="op-size">筆刷半徑 <output id="op-size-out">1 px</output>
+            <input type="range" id="op-size" min="0" max="5" step="1" value="1">
+          </label>
+        </div>
+        <div class="bench four">
+          <figure><canvas id="op-f" class="draw" width="256" height="256"></canvas><figcaption><strong>輸入 f</strong>紅正藍負</figcaption></figure>
+          <figure><canvas id="op-u" width="256" height="256"></canvas><figcaption><strong>精確解 u</strong>頻譜法</figcaption></figure>
+          <figure><canvas id="op-y" width="256" height="256"></canvas><figcaption><strong>ODNN 輸出</strong>與 u 同色階</figcaption></figure>
+          <figure><canvas id="op-e" width="256" height="256"></canvas><figcaption><strong>誤差</strong>與 u 同色階</figcaption></figure>
+        </div>
+        <div class="stats row">
+          <div class="stat"><span>相對 L2 誤差（全平面）</span><b id="op-err">—</b><small id="op-err-c"></small></div>
+          <div class="stat"><span>到達偵測面的光</span><b id="op-eff">—</b><small>其餘漏出孔徑</small></div>
+        </div>
+        <div>
+          <div class="charts">
+            <div class="chart"><h3>等效轉移函數 |H(k)|</h3><svg id="op-tf" viewBox="0 0 320 210" role="img" aria-label="轉移函數"></svg>
+              <p>黑線是目標 1/(1+κk²)，由點光源響應即時量出。</p></div>
+            <div class="chart"><h3>誤差對輸入粗糙度</h3><svg id="op-kc" viewBox="0 0 320 210" role="img" aria-label="誤差對輸入頻寬"></svg>
+              <p>橫軸是隨機場的頻寬 k_c，越右越接近白雜訊。</p></div>
+          </div>
+        </div>
+        <p class="note"><b>訓練頻帶決定算子在哪裡成立：</b>窄頻訓練只看過平滑的熱源，平滑輸入誤差 6.3%，但點光源誤差達 298%。改用從平滑到白雜訊的寬頻輸入訓練後，點光源降到 11%，平滑輸入小幅升到 8.4%。Ritz 能量 loss 完全不需要解的資料，結果與有標籤訓練相當。靠近邊緣的輸入誤差較大，因為高頻的光會漏出第一片透鏡的孔徑。</p>
+      </section>
+
+      <!-- ============ feasibility ============ -->
+      <section class="panel" id="panel-feasibility" role="tabpanel" aria-labelledby="tab-feasibility" hidden>
+        <div class="intro">
+          <h2>六項演算法，由易到難</h2>
+          <p>ODNN 在偵測器之前是純線性系統。<b>演算法越接近一次線性變換就越容易</b>，需要遞迴、逐點非線性或現場學習的項目，都得靠光電回授或可改寫的相位板補上。前兩名已做出 prototype，其餘四項與框架整合是紙上評估，還沒有實驗驗證。</p>
+        </div>
+        <div class="rank" id="rank"></div>
+      </section>
+    </div>
+
+    <aside class="hw" id="hw-aside">
+      <details id="hw" open>
+        <summary>硬體誤差</summary>
+        <div class="stack">
+          <label class="slider" for="hw-bits">相位位元數 <output id="hw-bits-out">8 bit</output>
+            <input type="range" id="hw-bits" min="1" max="8" step="1" value="8"></label>
+          <label class="slider" for="hw-lam">波長偏移 <output id="hw-lam-out">0%</output>
+            <input type="range" id="hw-lam" min="-5" max="5" step="0.5" value="0"></label>
+          <label class="slider" for="hw-z">層距誤差 <output id="hw-z-out">0%</output>
+            <input type="range" id="hw-z" min="-10" max="10" step="1" value="0"></label>
+          <label class="slider" for="hw-shift">第 2 片相位板橫移 <output id="hw-shift-out">0 px</output>
+            <input type="range" id="hw-shift" min="0" max="6" step="1" value="0"></label>
+          <button class="btn" id="hw-reset" type="button">恢復理想硬體</button>
+          <p>相位板是照理想硬體訓練的。拉動滑桿看實作誤差會讓結果壞多少。</p>
+        </div>
+      </details>
+    </aside>
+  </div>
+</div>
+
+<script src="odnn_sim.js"></script>
+<script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+  const S = window.ODNN, D = window.ODNN_DATA, N = D.optics.n, NN = N * N;
+  const $ = id => document.getElementById(id);
+  const pct = (v, d) => (v * 100).toFixed(d == null ? 1 : d) + "%";
+
+  // ---------------------------------------------------------------- colour maps
+  function lut(stops) {
+    const t = new Uint8Array(256 * 3), m = stops.length - 1;
+    for (let i = 0; i < 256; i++) {
+      const x = i / 255 * m, a = Math.min(m - 1, Math.floor(x)), f = x - a;
+      for (let c = 0; c < 3; c++) t[i * 3 + c] = Math.round(stops[a][c] + (stops[a + 1][c] - stops[a][c]) * f);
+    }
+    return t;
+  }
+  const MAP = {
+    inferno: lut([[0, 0, 4], [40, 11, 84], [101, 21, 110], [159, 42, 99], [212, 72, 66], [245, 125, 21], [250, 193, 39], [252, 255, 164]]),
+    gray: lut([[0, 0, 0], [255, 255, 255]]),
+    signed: lut([[5, 48, 97], [67, 147, 195], [209, 229, 240], [247, 247, 247], [253, 219, 199], [214, 96, 77], [103, 0, 31]]),
+    phase: lut([[226, 217, 226], [112, 150, 200], [60, 40, 110], [48, 20, 55], [130, 40, 70], [200, 120, 100], [226, 217, 226]]),
+  };
+  const off = document.createElement("canvas");
+  function paint(cv, data, n, map, lo, hi, gamma) {
+    off.width = off.height = n;
+    const octx = off.getContext("2d"), im = octx.createImageData(n, n), px = im.data, span = (hi - lo) || 1;
+    for (let i = 0; i < n * n; i++) {
+      let t = (data[i] - lo) / span;
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      if (gamma) t = Math.pow(t, gamma);
+      const k = Math.round(t * 255) * 3;
+      px[i * 4] = map[k]; px[i * 4 + 1] = map[k + 1]; px[i * 4 + 2] = map[k + 2]; px[i * 4 + 3] = 255;
+    }
+    octx.putImageData(im, 0, 0);
+    const ctx = cv.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(off, 0, 0, cv.width, cv.height);
+    return ctx;
+  }
+  const maxOf = a => { let m = 0; for (let i = 0; i < a.length; i++) if (a[i] > m) m = a[i]; return m; };
+  const maxAbs = a => { let m = 0; for (let i = 0; i < a.length; i++) { const v = Math.abs(a[i]); if (v > m) m = v; } return m; };
+  const paintI = (cv, I) => paint(cv, I, N, MAP.inferno, 0, maxOf(I) || 1, 0.6);
+  function box(ctx, cv, x0, y0, s) {
+    const k = cv.width / N;
+    ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 1.5;
+    ctx.strokeRect(x0 * k + 0.5, y0 * k + 0.5, s * k - 1, s * k - 1);
+  }
+
+  // ---------------------------------------------------------------- hardware state
+  const hw = { bits: 8, lam: 0, z: 0, shift: 0 };
+  let K = null, kKey = "";
+  function kernel() {
+    const key = hw.lam + "/" + hw.z;
+    if (key !== kKey) {
+      K = S.makeKernel(Object.assign({}, D.optics, { wavelength: D.optics.wavelength * (1 + hw.lam / 100), z: D.optics.z * (1 + hw.z / 100) }));
+      kKey = key;
+    }
+    return K;
+  }
+  const split = (b64, layers) => { const raw = S.b64bytes(b64); return Array.from({ length: layers }, (_, l) => raw.subarray(l * NN, (l + 1) * NN)); };
+  // the second mask of every beam path is the one that can be displaced
+  const phases = (levels, shiftIndex) => levels.map((lv, l) =>
+    S.maskPhases(lv, N, { bits: hw.bits, lamRatio: 1 / (1 + hw.lam / 100), shift: l === shiftIndex ? hw.shift : 0 }));
+  function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function gauss(n, seed) { const r = rng(seed), o = new Float64Array(n); for (let i = 0; i < n; i++) o[i] = Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r()); return o; }
+  function dragPaint(cv, n, fn) {
+    let down = false;
+    const at = e => { const r = cv.getBoundingClientRect(); fn((e.clientX - r.left) / r.width * n, (e.clientY - r.top) / r.height * n); };
+    cv.addEventListener("pointerdown", e => { down = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} at(e); e.preventDefault(); });
+    cv.addEventListener("pointermove", e => { if (down) at(e); });
+    ["pointerup", "pointercancel"].forEach(t => cv.addEventListener(t, () => { down = false; }));
+  }
+  function thumb(img, n, map, lo, hi) { const c = document.createElement("canvas"); c.width = c.height = n; paint(c, img, n, map, lo, hi); return c; }
+
+  // ---------------------------------------------------------------- classifier
+  const C = D.classify, cls = { levels: split(C.phase, 3), samples: S.b64bytes(C.samples), cls: 3, rep: 0, noise: 0, occ: new Uint8Array(1024), seed: 1 };
+  const clsImage = i => Float64Array.from(cls.samples.subarray(i * 1024, (i + 1) * 1024), v => v / 255);
+  function buildClassifier() {
+    const pk = $("cls-picker");
+    for (let c = 0; c < 10; c++) {
+      const b = document.createElement("button");
+      b.type = "button"; b.id = "cls-pick-" + c; b.title = C.classes_zh[c]; b.setAttribute("aria-label", C.classes_zh[c]);
+      b.appendChild(thumb(clsImage(c * 3), 32, MAP.gray, 0, 1));
+      b.addEventListener("click", () => { cls.rep = cls.cls === c ? (cls.rep + 1) % 3 : 0; cls.cls = c; cls.occ.fill(0); cls.seed++; renderClassifier(); });
+      pk.appendChild(b);
+    }
+    const bars = $("cls-bars");
+    for (let c = 0; c < 10; c++) {
+      bars.insertAdjacentHTML("beforeend", `<span class="name" id="cls-n${c}">${C.classes_zh[c]}</span><span class="track" id="cls-t${c}"><span class="fill" id="cls-f${c}"></span></span><span class="bar-val" id="cls-v${c}"></span>`);
+    }
+    $("cls-noise").addEventListener("input", e => { cls.noise = +e.target.value; $("cls-noise-out").textContent = cls.noise.toFixed(2); renderClassifier(); });
+    $("cls-reset").addEventListener("click", () => { cls.occ.fill(0); renderClassifier(); });
+    dragPaint($("cls-in"), 32, (x, y) => {
+      for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++) if ((i + 0.5 - x) ** 2 + (j + 0.5 - y) ** 2 < 9) cls.occ[j * 32 + i] = 1;
+      renderClassifier();
+    });
+  }
+  function renderClassifier() {
+    const img = clsImage(cls.cls * 3 + cls.rep), nz = gauss(1024, cls.seed);
+    for (let i = 0; i < 1024; i++) img[i] = cls.occ[i] ? 0 : Math.min(1, Math.max(0, img[i] + cls.noise * nz[i]));
+    const u = S.amplitudeField(img, 32, N), pin = S.power(u);
+    const r = S.runStack(u, phases(cls.levels, 1), kernel(), true), I = S.intensity(r.out);
+    paint($("cls-in"), img, 32, MAP.gray, 0, 1);
+    r.planes.forEach((p, l) => paintI($("cls-p" + l), S.intensity(p)));
+    const ctx = paintI($("cls-out"), I), e = C.boxes.map(([x0, y0, s]) => {
+      let t = 0;
+      for (let y = y0; y < y0 + s; y++) for (let x = x0; x < x0 + s; x++) t += I[y * N + x];
+      box(ctx, $("cls-out"), x0, y0, s);
+      return t;
+    });
+    const tot = e.reduce((a, b) => a + b, 0) || 1, win = e.indexOf(Math.max(...e));
+    for (let c = 0; c < 10; c++) {
+      $("cls-f" + c).style.width = pct(e[c] / tot, 2);
+      $("cls-v" + c).textContent = pct(e[c] / tot, 0);
+      $("cls-t" + c).className = "track" + (c === win ? " win" : "");
+      $("cls-n" + c).className = "name" + (c === win ? " win" : "");
+      $("cls-n" + c).innerHTML = C.classes_zh[c] + (c === cls.cls ? '<span class="truth">正解</span>' : "");
+      $("cls-pick-" + c).setAttribute("aria-pressed", c === cls.cls);
+    }
+    const ok = win === cls.cls;
+    $("cls-verdict").textContent = C.classes_zh[win];
+    $("cls-verdict").className = ok ? "ok" : "bad";
+    $("cls-truth").textContent = ok ? "判定正確" : "判定錯誤，正解是" + C.classes_zh[cls.cls];
+    $("cls-eff").textContent = pin ? pct(tot / pin) : "—";
+    phases(cls.levels, 1).forEach((p, l) => paint($("cls-m" + l), p, N, MAP.phase, 0, 2 * Math.PI));
+  }
+
+  // ---------------------------------------------------------------- PCA autoencoder
+  const P = D.pca, pca = { enc: split(P.enc, 2), dec: split(P.dec, 2), imgs: S.b64bytes(P.images), rk: S.b64bytes(P.pca_k), r2k: S.b64bytes(P.pca_2k), i: 0, open: new Uint8Array(16).fill(1) };
+  const pcaImage = (src, i) => Float64Array.from(src.subarray(i * 1024, (i + 1) * 1024), v => v / 255);
+  function buildPCA() {
+    const pk = $("pca-picker");
+    for (let i = 0; i < P.n_images; i++) {
+      const b = document.createElement("button");
+      b.type = "button"; b.id = "pca-pick-" + i; b.setAttribute("aria-label", "測試影像 " + (i + 1));
+      b.appendChild(thumb(pcaImage(pca.imgs, i), 32, MAP.gray, 0, 1));
+      b.addEventListener("click", () => { pca.i = i; renderPCA(); });
+      pk.appendChild(b);
+    }
+    const g = $("pca-code");
+    for (let j = 0; j < 16; j++) {
+      const b = document.createElement("button");
+      b.type = "button"; b.id = "pca-ch-" + j; b.setAttribute("aria-label", "編碼像素 " + (j + 1));
+      b.addEventListener("click", () => { pca.open[j] ^= 1; renderPCA(); });
+      g.appendChild(b);
+    }
+    $("pca-open").addEventListener("click", () => { pca.open.fill(1); renderPCA(); });
+  }
+  function renderPCA() {
+    const img = pcaImage(pca.imgs, pca.i), u = S.amplitudeField(img, 32, N), pin = S.power(u), Kk = kernel();
+    const b = S.runStack(u, phases(pca.enc, 1), Kk), Ib = S.intensity(b), [wx, wy, ws] = P.window;
+    paint($("pca-in"), img, 32, MAP.gray, 0, 1);
+    box(paintI($("pca-bn"), Ib), $("pca-bn"), wx, wy, ws);
+    let wmax = 0;
+    for (let j = 0; j < 16; j++) wmax = Math.max(wmax, Ib[(wy + (j >> 2)) * N + wx + (j & 3)]);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const inside = x >= wx && x < wx + ws && y >= wy && y < wy + ws;
+      if (!inside || !pca.open[(y - wy) * 4 + (x - wx)]) { b.re[y * N + x] = 0; b.im[y * N + x] = 0; }
+    }
+    for (let j = 0; j < 16; j++) {
+      const k = Math.round(Math.pow(Ib[(wy + (j >> 2)) * N + wx + (j & 3)] / (wmax || 1), 0.6) * 255) * 3, el = $("pca-ch-" + j);
+      el.style.background = `rgb(${MAP.inferno[k]},${MAP.inferno[k + 1]},${MAP.inferno[k + 2]})`;
+      el.setAttribute("aria-pressed", pca.open[j] ? "true" : "false");
+    }
+    const y64 = S.homodyne(S.runStack(b, phases(pca.dec, -1), Kk), P.theta, P.gain, false), rec = new Float64Array(1024);
+    let mse = 0;
+    for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+      const v = (y64[2 * y * N + 2 * x] + y64[2 * y * N + 2 * x + 1] + y64[(2 * y + 1) * N + 2 * x] + y64[(2 * y + 1) * N + 2 * x + 1]) / 4;
+      rec[y * 32 + x] = v; mse += (v - img[y * 32 + x]) ** 2 / 1024;
+    }
+    paint($("pca-out"), rec, 32, MAP.gray, 0, 1);
+    paint($("pca-k"), pcaImage(pca.rk, pca.i), 32, MAP.gray, 0, 1);
+    paint($("pca-2k"), pcaImage(pca.r2k, pca.i), 32, MAP.gray, 0, 1);
+    $("pca-mse").textContent = mse.toFixed(4);
+    $("pca-mse-k").textContent = P.pca_k_mse[pca.i].toFixed(4);
+    $("pca-mse-2k").textContent = P.pca_2k_mse[pca.i].toFixed(4);
+    $("pca-tx").textContent = pct(S.power(b) / pin);
+    for (let i = 0; i < P.n_images; i++) $("pca-pick-" + i).setAttribute("aria-pressed", i === pca.i);
+  }
+
+  // ---------------------------------------------------------------- neural operator
+  const O = D.operator, COL = { data: "--m-narrow", physics: "--m-residual", data_broad: "--m-broad", ritz_broad: "--m-ritz" };
+  const INPUTS = [["粗糙隨機場", 10], ["平滑隨機場", 0], ["更粗糙", 12], ["近白雜訊", 13], ["點光源", 8], ["交通號誌", 9]];
+  const op = { model: "data_broad", input: 0, f: new Float64Array(NN), sign: 1, size: 1, tf: {}, tfKey: "" };
+  const opRaw = (() => { const r = S.b64bytes(O.inputs); return new Int16Array(r.buffer, r.byteOffset, r.length / 2); })();
+  const opLevels = {};
+  O.order.forEach(k => { opLevels[k] = split(O.models[k].phase, O.models[k].layers); });
+  function loadInput(j) { const i = INPUTS[j][1]; for (let q = 0; q < NN; q++) op.f[q] = opRaw[i * NN + q] / 32767 * O.scales[i]; op.input = j; }
+  function opRun(key, f) {
+    const m = O.models[key], u = S.field(N);
+    u.re.set(f);
+    const out = S.runStack(u, phases(opLevels[key], 1), kernel());
+    return { y: S.homodyne(out, m.theta, m.gain, true), eff: S.power(out) / (S.power(u) || 1) };
+  }
+  function buildOperator() {
+    O.order.forEach(k => {
+      const b = document.createElement("button");
+      b.type = "button"; b.id = "op-model-" + k;
+      b.innerHTML = `<span class="dot" style="background:var(${COL[k]})"></span>${O.models[k].label}`;
+      b.addEventListener("click", () => { op.model = k; renderOperator(); });
+      $("op-models").appendChild(b);
+    });
+    INPUTS.forEach(([name], j) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.id = "op-input-" + j; b.textContent = name;
+      b.addEventListener("click", () => { loadInput(j); renderOperator(); });
+      $("op-inputs").appendChild(b);
+    });
+    document.querySelectorAll("#op-brush [data-sign]").forEach(b => b.addEventListener("click", () => {
+      op.sign = +b.dataset.sign;
+      document.querySelectorAll("#op-brush [data-sign]").forEach(x => x.setAttribute("aria-pressed", x === b));
+    }));
+    $("op-clear").addEventListener("click", () => { op.f.fill(0); op.input = -1; renderOperator(); });
+    $("op-size").addEventListener("input", e => { op.size = +e.target.value; $("op-size-out").textContent = (op.size || "單點") + (op.size ? " px" : ""); });
+    dragPaint($("op-f"), N, (x, y) => {
+      const r2 = (op.size + 0.5) ** 2, px = Math.min(N - 1, Math.max(0, Math.floor(x))), py = Math.min(N - 1, Math.max(0, Math.floor(y)));
+      if (!op.size) op.f[py * N + px] = 3 * op.sign;
+      else for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if ((i + 0.5 - x) ** 2 + (j + 0.5 - y) ** 2 < r2) op.f[j * N + i] = 3 * op.sign;
+      op.input = -1; renderOperator();
+    });
+    loadInput(0);
+    drawKc();
+  }
+  function renderOperator() {
+    const f = op.f, u = S.solveScreenedPoisson(f, N, O.kappa), r = opRun(op.model, f), err = new Float64Array(NN);
+    for (let i = 0; i < NN; i++) err[i] = r.y[i] - u[i];
+    const fm = maxAbs(f) || 1, um = maxAbs(u) || 1, empty = maxAbs(f) === 0;
+    paint($("op-f"), f, N, MAP.signed, -fm, fm);
+    paint($("op-u"), u, N, MAP.signed, -um, um);
+    paint($("op-y"), r.y, N, MAP.signed, -um, um);
+    paint($("op-e"), err, N, MAP.signed, -um, um);
+    if (empty) { $("op-err").textContent = "—"; $("op-err").className = ""; $("op-err-c").textContent = "輸入是空的，先畫一個熱源"; $("op-eff").textContent = "—"; }
+    else {
+      const e = S.relL2(r.y, u);
+      let num = 0, den = 0;
+      for (let y = 16; y < 48; y++) for (let x = 16; x < 48; x++) { num += err[y * N + x] ** 2; den += u[y * N + x] ** 2; }
+      $("op-err").textContent = pct(e); $("op-err").className = e < 0.2 ? "ok" : "bad";
+      $("op-err-c").textContent = den > 0 ? "中央 32 × 32 區域：" + pct(Math.sqrt(num / den)) : "";
+      $("op-eff").textContent = pct(r.eff);
+    }
+    O.order.forEach(k => $("op-model-" + k).setAttribute("aria-pressed", k === op.model));
+    INPUTS.forEach((_, j) => $("op-input-" + j).setAttribute("aria-pressed", j === op.input));
+    drawTF();
+    document.querySelectorAll("#op-kc [data-k]").forEach(el => el.classList.toggle("on", el.dataset.k === op.model));
+  }
+  // ---- charts (SVG, coloured through CSS tokens so both themes work)
+  const W = 320, H = 210, L = 38, R = 8, T = 8, B = 26;
+  const logY = (lo, hi) => v => T + (H - T - B) * (1 - (Math.log10(Math.max(v, lo)) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)));
+  function frame(xt, yt, xl) {
+    let s = `<line class="axis" x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}"/>`;
+    yt.forEach(([y, t]) => { s += `<line class="grid" x1="${L}" y1="${y}" x2="${W - R}" y2="${y}"/><text x="${L - 5}" y="${y + 3.5}" text-anchor="end">${t}</text>`; });
+    xt.forEach(([x, t]) => { s += `<text x="${x}" y="${H - B + 13}" text-anchor="middle">${t}</text>`; });
+    return s + `<text x="${W - R}" y="${H - 2}" text-anchor="end">${xl}</text>`;
+  }
+  const path = pts => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
+  function drawTF() {
+    const key = hw.bits + "/" + hw.lam + "/" + hw.z + "/" + hw.shift;
+    if (key !== op.tfKey) {
+      const d = new Float64Array(NN); d[(N / 2) * N + N / 2] = 1;
+      O.order.forEach(k => { op.tf[k] = S.transferProfile(opRun(k, d).y, N, 24); });
+      op.tfKey = key;
+    }
+    const X = k => L + (W - L - R) * k / Math.PI, Y = logY(0.01, 1.3);
+    let s = frame([0, 1, 2, 3].map(k => [X(k), k]), [1, 0.1, 0.01].map(v => [Y(v), v]), "k [rad/px]");
+    O.order.forEach(k => { if (k !== op.model) s += `<path class="series" style="stroke:var(${COL[k]})" d="${path(op.tf[k].map(([kk, h]) => [X(kk), Y(Math.abs(h))]))}"/>`; });
+    s += `<path class="target" d="${path(op.tf[op.model].map(([kk]) => [X(kk), Y(1 / (1 + O.kappa * kk * kk))]))}"/>`;
+    s += `<path class="series on" style="stroke:var(${COL[op.model]})" d="${path(op.tf[op.model].map(([kk, h]) => [X(kk), Y(Math.abs(h))]))}"/>`;
+    $("op-tf").innerHTML = s;
+  }
+  function drawKc() {
+    const n = O.kc_sweep.length, X = i => L + 14 + (W - L - R - 28) * i / (n - 1), Y = logY(0.03, 3);
+    let s = frame(O.kc_sweep.map((k, i) => [X(i), k]), [3, 1, 0.3, 0.1, 0.03].map(v => [Y(v), Math.round(v * 100) + "%"]), "k_c [rad/px]");
+    O.order.forEach(k => {
+      const pts = O.err_vs_kc[k].map((e, i) => [X(i), Y(e)]);
+      s += `<path class="series" data-k="${k}" style="stroke:var(${COL[k]})" d="${path(pts)}"/>`;
+      pts.forEach(p => { s += `<circle class="pt" data-k="${k}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" style="fill:var(${COL[k]})"/>`; });
+    });
+    $("op-kc").innerHTML = s;
+  }
+
+  // ---------------------------------------------------------------- feasibility ranking
+  const RANK = [
+    ["0", "基礎：交通號誌分類", 1, "3 片相位板，10 個偵測區，取最亮者", "測試準確率 100%（合成的十類號誌）。只有約 1% 的光落在偵測區。", "無"],
+    ["1", "PCA 影像編碼與解碼", 1, "線性自編碼器：2 + 2 片相位板，中間 16 像素瓶頸，homodyne 讀出", "MSE 0.0191，介於 PCA-16 的 0.0202 與 PCA-32 的 0.0121 之間。編碼容易，光學解碼才是瓶頸；光效率 1.6%。", "homodyne 參考光"],
+    ["2", "線性 PDE 神經算子（PINN）", 1, "4f 架構，傅立葉面相位板就是轉移函數", "平滑輸入誤差 6.3%。寬頻訓練後點光源 11%、平滑輸入 8.4%；無標籤的 Ritz loss 為 10% 與 6.8%。非線性 PDE 需要額外的非線性層。", "homodyne 參考光"],
+    ["3", "ICA 盲訊號分離", 0, "與 PCA 相同的光路，訓練目標改成最大化非高斯性（峰度）", "解混是線性變換，光學上可行。高階統計量只能在電腦端計算，所以訓練仍是離線的。", "homodyne 參考光"],
+    ["4", "Winner-Takes-All 決策", 0, "偵測器的平方律加上正規化回授 x ← x² / Σx²，光學部分負責側向抑制", "競爭需要增益與迭代，純被動的繞射做不到，必須加光電回授迴路。", "光電回授迴路"],
+    ["5", "Hopfield 聯想記憶", 0, "用繞射層合成權重矩陣，homodyne 取符號後送回輸入面", "需要遞迴與逐點的符號非線性。以 16 × 16 巨像素當神經元時，容量與權重合成的精度都受限。", "光電回授迴路"],
+    ["6", "BCM 學習規則", 0, "局部更新量 = 前向光場 × 由偵測器回傳的相位共軛光場，搭配滑動閾值", "要在每一層原位量測光場，相位板也必須能即時改寫（SLM）。硬體需求最高。", "原位量測與可改寫相位板"],
+    ["—", "NVIDIA PhysicsNeMo", 0, "把 ODNN 包成自訂 Module，用 FNO 當數位對照組", "它是框架而不是演算法，屬於整合工作。本機安裝尚未驗證。", "無"],
+  ];
+  function buildRank() {
+    $("rank").innerHTML = RANK.map(([n, name, done, how, result, extra]) => `<article><span class="n">${n}</span>
+      <div class="head"><h2>${name}</h2><span class="pill${done ? " done" : ""}">${done ? "已做出 prototype" : "紙上評估，未驗證"}</span></div>
+      <dl><dt>光學做法</dt><dd>${how}</dd><dt>${done ? "實測結果" : "主要障礙"}</dt><dd>${result}</dd><dt>額外硬體</dt><dd>${extra}</dd></dl></article>`).join("");
+  }
+
+  // ---------------------------------------------------------------- tabs and wiring
+  const RENDER = { classify: renderClassifier, pca: renderPCA, operator: renderOperator, feasibility: () => {} };
+  let active = "classify";
+  function show(tab) {
+    if (!RENDER[tab]) tab = "classify";
+    active = tab;
+    document.querySelectorAll("nav.tabs button").forEach(b => { const on = b.dataset.tab === tab; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+    Object.keys(RENDER).forEach(t => { $("panel-" + t).hidden = t !== tab; });
+    $("hw-aside").hidden = tab === "feasibility";
+    $("work").classList.toggle("solo", tab === "feasibility");
+    RENDER[tab]();
+  }
+  document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => {
+    show(b.dataset.tab);
+    try { location.hash = b.dataset.tab; } catch (_) {}
+  }));
+  window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (t !== active) show(t); });
+
+  const HW = [["bits", v => v + " bit"], ["lam", v => (v > 0 ? "+" : "") + v + "%"], ["z", v => (v > 0 ? "+" : "") + v + "%"], ["shift", v => v + " px"]];
+  HW.forEach(([k, fmt]) => $("hw-" + k).addEventListener("input", e => { hw[k] = +e.target.value; $("hw-" + k + "-out").textContent = fmt(hw[k]); RENDER[active](); }));
+  $("hw-reset").addEventListener("click", () => {
+    Object.assign(hw, { bits: 8, lam: 0, z: 0, shift: 0 });
+    HW.forEach(([k, fmt]) => { $("hw-" + k).value = hw[k]; $("hw-" + k + "-out").textContent = fmt(hw[k]); });
+    RENDER[active]();
+  });
+  if (window.matchMedia("(max-width: 880px)").matches) $("hw").open = false;
+
+  buildClassifier(); buildPCA(); buildOperator(); buildRank();
+  show(location.hash.slice(1) || "classify");
+})();
+</script>

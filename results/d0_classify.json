@@ -1,0 +1,7 @@
+{
+  "test_acc": 1.0,
+  "test_acc_8bit_phase": 1.0,
+  "detector_efficiency": 0.010143907740712166,
+  "neurons": 12288,
+  "steps": 900
+}
