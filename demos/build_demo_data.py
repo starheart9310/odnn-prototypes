@@ -1,10 +1,17 @@
-"""Pack all four Neurophysics ODNN primitives into demo/data.js and demo/parity.json.
+"""Pack all Neurophysics primitives and restored ODNN application demos into demo/data.js & demo/parity.json.
 
-Primitives:
-  1. cable    — 2D passive neural cable equation V - lambda_m^2 lap(V) = I_inj (4f optical stack)
-  2. wta      — Cortical lateral inhibition & Winner-Takes-All (homodyne vs intensity-only)
-  3. hopfield — Optical Hopfield associative memory on 6 canonical 8x8 bipolar attractors (L=3 vs L=1)
-  4. bcm      — V1 orientation selectivity via in-situ phase-conjugate optical BCM (oriented Gabor gratings)
+Mode 1 — Neurophysics Primitives (5):
+  1. cable          — 2D passive neural cable equation V - lambda_m^2 lap(V) = I_inj (4f optical stack)
+  2. wta            — Cortical lateral inhibition & Winner-Takes-All (homodyne vs intensity-only)
+  3. hopfield       — Optical Hopfield associative memory on 6 canonical 8x8 geometric attractors (L=3 vs L=1)
+  4. bcm            — V1 orientation selectivity via in-situ phase-conjugate optical BCM (Gabor gratings)
+  5. ring           — Continuous head-direction ring attractor & SO(2) symmetry breaking
+
+Mode 2 — Restored Neural Applications & Benchmarks:
+  6. classify       — 10-class traffic-sign optical classifier (d0_classify)
+  7. pca            — Optical PCA autoencoder with 4x4 physical aperture bottleneck (d2_pca)
+  8. operator       — Multi-template 2D PDE operator benchmark (14 inputs × 4 trained models, d5_operator)
+  9. hopfield_signs — Optical Hopfield associative memory on 6 correlated traffic signs (d3_hopfield)
 
 All phase masks are stored as 8-bit SLM levels (0..255). Every exported model has exact PyTorch
 reference outputs written to demo/parity.json and checked by `node demo/parity_test.js`.
@@ -14,7 +21,8 @@ from __future__ import annotations
 import math
 from common import *  # noqa: F401,F403
 
-from odnn import Optics, DiffractiveNet, upsample, region_energy
+from odnn import Optics, DiffractiveNet, upsample, region_energy, signs
+import d2_pca
 import d5_operator as d5
 import neuro_bcm_v1 as nbcm
 
@@ -310,12 +318,154 @@ def main():
         "parity_phase_rad": 0.3,
     }
 
+    # ------------------------------------------------------------------ 6. Traffic-Sign Classifier (d0)
+    cls = json.loads((EXPORT / "classify.json").read_text())
+    lv_cls = q8(unpack(cls["phase"]))
+    regs_cls = unpack(cls["regions"])
+    boxes_cls = []
+    for r in regs_cls:
+        ys, xs = np.nonzero(r)
+        boxes_cls.append([int(xs.min()), int(ys.min()), int(xs.max() - xs.min() + 1)])
+    samples_cls = unpack(cls["samples"])
+    out["classify"] = {
+        "phase": b64(lv_cls, "u1"),
+        "layers": int(lv_cls.shape[0]),
+        "boxes": boxes_cls,
+        "samples": b64(samples_cls, "u1"),
+        "n_samples": len(samples_cls),
+        "labels": cls["labels"],
+        "classes": cls["classes"],
+        "classes_zh": cls["classes_zh"],
+    }
+    with torch.no_grad():
+        net_cls = net_from_levels(o, lv_cls)
+        x_cls = torch.from_numpy(samples_cls.astype(np.float32) / 255.0)
+        e_cls = region_energy(net_cls(upsample(x_cls, o.n)), torch.from_numpy(regs_cls.astype(np.float32)))
+    parity["classify_energy"] = e_cls.tolist()
+
+    # ------------------------------------------------------------------ 7. Optical PCA Autoencoder (d2)
+    pca = json.loads((EXPORT / "pca.json").read_text())
+    enc_pca, dec_pca = q8(unpack(pca["encoder_phase"])), q8(unpack(pca["decoder_phase"]))
+    bm_pca = unpack(pca["bottleneck_mask"])
+    ys, xs = np.nonzero(bm_pca)
+    win_pca = [int(xs.min()), int(ys.min()), int(xs.max() - xs.min() + 1)]
+    imgs_pca = unpack(pca["images"])
+    x_pca = torch.from_numpy(imgs_pca.astype(np.float32) / 255.0)
+    xtr_pca = torch.from_numpy(signs.make_signs(600, seed=1)[0])
+    pu = d2_pca.PCA(xtr_pca, centred=False)
+    k_pca = int(pca["k"])
+    rk_pca, r2k_pca = pu.recon(x_pca, k_pca), pu.recon(x_pca, 2 * k_pca)
+    with torch.no_grad():
+        ne_pca, nd_pca = net_from_levels(o, enc_pca), net_from_levels(o, dec_pca)
+        v_pca = nd_pca(ne_pca(upsample(x_pca, o.n)) * torch.from_numpy(bm_pca.astype(np.float32)))
+        y_pca = (v_pca * np.exp(-1j * pca["theta"])).real
+        y_pca = pca["gain"] * torch.nn.functional.avg_pool2d(y_pca[:, None], 2)[:, 0]
+    out["pca"] = {
+        "enc": b64(enc_pca, "u1"),
+        "dec": b64(dec_pca, "u1"),
+        "window": win_pca,
+        "k": k_pca,
+        "theta": float(pca["theta"]),
+        "gain": float(pca["gain"]),
+        "images": b64(imgs_pca, "u1"),
+        "n_images": len(imgs_pca),
+        "pca_k": b64((rk_pca.clamp(0, 1) * 255).round(), "u1"),
+        "pca_2k": b64((r2k_pca.clamp(0, 1) * 255).round(), "u1"),
+        "pca_k_mse": [float(((a - b) ** 2).mean()) for a, b in zip(rk_pca, x_pca)],
+        "pca_2k_mse": [float(((a - b) ** 2).mean()) for a, b in zip(r2k_pca, x_pca)],
+        "test_metrics": pca["metrics"],
+    }
+    parity["pca_mse"] = [float(((a - b) ** 2).mean()) for a, b in zip(y_pca, x_pca)]
+    parity["pca_recon0"] = y_pca[0].flatten().tolist()
+
+    # ------------------------------------------------------------------ 8. Multi-Template PDE Operator (d5)
+    op_order = ["ritz_broad", "data_broad", "physics", "data"]
+    op_labels = {
+        "ritz_broad": {"en": "Broadband · Ritz Energy", "zh": "寬頻訓練 · Ritz 能量"},
+        "data_broad": {"en": "Broadband · Supervised", "zh": "寬頻訓練 · 資料"},
+        "physics": {"en": "Narrowband · PDE Residual", "zh": "窄頻訓練 · PDE 殘差"},
+        "data": {"en": "Narrowband · Supervised", "zh": "窄頻訓練 · 資料"},
+    }
+    f_op = unpack(op["inputs"])
+    scale_op = np.abs(f_op).reshape(len(f_op), -1).max(1)
+    fq_op = np.round(f_op / scale_op[:, None, None] * 32767).astype(np.int16)
+    fr_op = torch.from_numpy(fq_op.astype(np.float32) / 32767.0 * scale_op[:, None, None].astype(np.float32))
+    op_models = {}
+    parity["operator_rel_l2"] = {}
+    for key in op_order:
+        m = op["models"][key]
+        lv = q8(unpack(m["phase"]))
+        op_models[key] = {
+            "en": op_labels[key]["en"],
+            "zh": op_labels[key]["zh"],
+            "phase": b64(lv, "u1"),
+            "layers": int(lv.shape[0]),
+            "theta": float(m["theta"]),
+            "gain": float(m["gain"]),
+            "label_free": bool(m["mode"] != "data"),
+            "test_rel_l2": float(m["test_rel_l2"]),
+        }
+        with torch.no_grad():
+            u = net_from_levels(o, lv)(fr_op.to(torch.complex64))
+            yy = (torch.flip(u, (-1, -2)) * np.exp(-1j * m["theta"])).real * m["gain"]
+            parity["operator_rel_l2"][key] = d5.rel(yy, d5.solve(fr_op)).tolist()
+    out["operator"] = {
+        "kappa": float(op["kappa"]),
+        "order": op_order,
+        "models": op_models,
+        "inputs": b64(fq_op, "i2"),
+        "scales": scale_op.tolist(),
+        "n_inputs": len(f_op),
+        "input_names": op["input_names"],
+        "kc_sweep": met_op["broadband"]["kc_sweep"],
+        "err_vs_kc": {
+            k_: [met_op["runs"][op["models"][k_]["name"]]["rel_l2_vs_kc"][str(c)]
+                 for c in met_op["broadband"]["kc_sweep"]]
+            for k_ in op_order
+        },
+    }
+
+    # ------------------------------------------------------------------ 9. Hopfield Traffic Signs (d3)
+    hs = json.loads((EXPORT / "hopfield.json").read_text())
+    lv_hs = q8(unpack(hs["phase"]))
+    pats_hs = unpack(hs["patterns"])
+    m_hs = int(hs["m"])
+    w_hs = unpack(hs["w_pinv"])
+    with torch.no_grad():
+        net_hs = net_from_levels(o, lv_hs)
+        p_hs = torch.from_numpy(pats_hs.astype(np.float32))
+        u_hs = net_hs(upsample(p_hs, o.n).to(torch.complex64))
+        y64_hs = (u_hs * np.exp(-1j * hs["theta"])).real
+        blk_hs = o.n // m_hs
+        h_blk_hs = torch.nn.functional.avg_pool2d(y64_hs[:, None], blk_hs)[:, 0]
+        parity["hopfield_signs_step1_field"] = h_blk_hs.reshape(len(pats_hs), -1).tolist()
+    out["hopfield_signs"] = {
+        "m": m_hs,
+        "p": int(hs["p"]),
+        "layers": int(hs["layers"]),
+        "phase": b64(lv_hs, "u1"),
+        "theta": float(hs["theta"]),
+        "fidelity": float(hs["fidelity"]),
+        "patterns": b64(pats_hs, "i1"),
+        "w_pinv": b64(w_hs, "f4"),
+        "classes": hs["classes"],
+        "classes_zh": hs["classes_zh"],
+    }
+
     (DEMO / "data.js").write_text("window.ODNN_DATA = " + json.dumps(out, ensure_ascii=False) + ";\n")
     (DEMO / "parity.json").write_text(json.dumps(parity))
     print("data.js", (DEMO / "data.js").stat().st_size // 1024, "KB")
     for k_, v in parity["cable_rel_l2"].items():
         print("  cable", k_, [round(x, 3) for x in v])
     print("  bcm final parity shares:", [[round(v / sum(row), 3) for v in row] for row in parity["bcm_final_energy"]])
+    print("  classifier 8-bit acc on 30 samples:",
+          float((torch.tensor(parity["classify_energy"]).argmax(-1) == torch.tensor(cls["labels"])).float().mean()))
+    print("  pca mse (20 imgs) odnn/pca16/pca32:",
+          round(float(np.mean(parity["pca_mse"])), 5),
+          round(float(np.mean(out["pca"]["pca_k_mse"])), 5),
+          round(float(np.mean(out["pca"]["pca_2k_mse"])), 5))
+    print("  operator 14-input models:", list(parity["operator_rel_l2"].keys()))
+    print("  hopfield_signs patterns:", hs["classes"])
 
 
 if __name__ == "__main__":
