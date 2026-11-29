@@ -106,6 +106,49 @@ html[lang="zh-Hant"] body {
   color: var(--ink);
   border-bottom-color: var(--ink);
 }
+.mode-switch {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  padding: 2px;
+  gap: 2px;
+  font-family: var(--sans);
+}
+.mode-switch button {
+  background: none;
+  border: 0;
+  border-radius: 2px;
+  padding: 4px 10px;
+  font: 500 12px var(--sans);
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s, color 0.12s;
+}
+.mode-switch button:hover { color: var(--ink); }
+.mode-switch button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.hero-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  margin-top: 18px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.hero-mode-bar strong { color: var(--ink); font-weight: 600; }
+.nav-group[hidden], .mode-view[hidden] { display: none !important; }
+.nav-group { display: inline-flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .util-switch {
   display: inline-flex;
   align-items: center;
@@ -353,21 +396,187 @@ figure.lab {
   align-items: start;
 }
 .panel-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.panel-grid.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .panel-grid.cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .panel-grid.cols-3 { grid-template-columns: 1fr 1fr 1.25fr; gap: 20px; }
 .panel-grid.cols-3-eq { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .panel-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .panel-grid.wta-layout { grid-template-columns: 1.35fr 0.72fr 0.93fr; gap: 22px; }
 .panel-grid.ring-layout { grid-template-columns: 0.88fr 0.92fr 1.2fr; gap: 20px; }
+.panel-grid.cls-readout { grid-template-columns: 1.35fr 0.65fr; gap: 24px; }
 
 @media (max-width: 860px) {
   .panel-grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel-grid.cols-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .panel-grid.cols-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .panel-grid.cols-3,
   .panel-grid.cols-3-eq,
   .panel-grid.cols-2,
   .panel-grid.wta-layout,
-  .panel-grid.ring-layout { grid-template-columns: minmax(0, 1fr); }
+  .panel-grid.ring-layout,
+  .panel-grid.cls-readout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- thumbnail pickers & interactive 4x4 PCA aperture ---------- */
+.thumb-picker {
+  display: grid;
+  gap: 5px;
+}
+.thumb-picker.signs { grid-template-columns: repeat(10, 42px); }
+.thumb-picker.imgs { grid-template-columns: repeat(10, 36px); }
+@media (max-width: 640px) {
+  .thumb-picker.signs { grid-template-columns: repeat(5, 42px); }
+  .thumb-picker.imgs { grid-template-columns: repeat(5, 36px); }
+}
+.thumb-picker button {
+  padding: 0;
+  border: 1px solid var(--rule-strong);
+  background: var(--canvas-bg);
+  cursor: pointer;
+  line-height: 0;
+  border-radius: 2px;
+}
+.thumb-picker button canvas {
+  width: 100%;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  display: block;
+}
+.thumb-picker button[aria-pressed="true"] {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px var(--blue);
+}
+.codegrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  aspect-ratio: 1;
+  background: var(--canvas-bg);
+  padding: 4px;
+  border: 1px solid var(--rule-strong);
+}
+.codegrid button {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+  min-width: 0;
+}
+.codegrid button[aria-pressed="false"] {
+  background: var(--canvas-bg) !important;
+  outline: 1px dashed var(--muted);
+  outline-offset: -2px;
+}
+.codegrid button[aria-pressed="false"]::after {
+  content: "×";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font: 13px var(--mono);
+}
+.bar-row.cls-row {
+  grid-template-columns: 112px minmax(0, 1fr) 44px;
+}
+.truth-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-family: var(--sans);
+  padding: 0 4px;
+  margin-left: 5px;
+  border: 1px solid var(--teal);
+  color: var(--teal);
+  border-radius: 2px;
+  vertical-align: middle;
+}
+.verdict-box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+.verdict-stat span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.verdict-stat b {
+  display: block;
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.verdict-stat small {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+/* ---------- feasibility matrix cards ---------- */
+.feas-list {
+  display: flex;
+  flex-direction: column;
+}
+.feas-item {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 4px 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+  font-family: var(--sans);
+}
+.feas-item:last-child { border-bottom: 1px solid var(--rule); }
+.feas-rank {
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.25;
+}
+.feas-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+.feas-head h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 17.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.pill {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 2px;
+  border: 1px solid var(--rule-strong);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.pill.verified { background: rgba(36, 106, 89, 0.11); border-color: rgba(36, 106, 89, 0.35); color: var(--teal); }
+.pill.untested { background: rgba(156, 98, 22, 0.10); border-color: rgba(156, 98, 22, 0.35); color: var(--amber); }
+.pill.hw { background: var(--surface); border-color: var(--rule-strong); color: var(--blue); }
+.feas-dl {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.feas-dl dt { color: var(--muted); font-weight: 500; }
+.feas-dl dd { margin: 0; color: var(--ink-2); }
+@media (max-width: 640px) {
+  .feas-dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
 
 .plate {
@@ -639,13 +848,25 @@ footer.colophon {
 
 <nav class="topbar" aria-label="Document navigation">
   <div class="topbar-inner">
-    <span class="topbar-title" data-i18n="running_head">Neurophysics · Optical Diffractive Computation</span>
+    <div class="mode-switch" role="group" aria-label="Demo mode">
+      <button type="button" id="mode-neuro" aria-pressed="true" data-i18n="mode_neuro">Neurophysics (5)</button>
+      <button type="button" id="mode-apps" aria-pressed="false" data-i18n="mode_apps">Applications (5)</button>
+    </div>
     <div class="topbar-nav">
-      <a href="#sec-cable" data-i18n="nav_1">I. Cable</a>
-      <a href="#sec-wta" data-i18n="nav_2">II. Inhibition</a>
-      <a href="#sec-hopfield" data-i18n="nav_3">III. Attractors</a>
-      <a href="#sec-bcm" data-i18n="nav_4">IV. Plasticity</a>
-      <a href="#sec-ring" data-i18n="nav_5">V. Ring</a>
+      <div class="nav-group" id="nav-neuro">
+        <a href="#sec-cable" data-i18n="nav_1">I. Cable</a>
+        <a href="#sec-wta" data-i18n="nav_2">II. Inhibition</a>
+        <a href="#sec-hopfield" data-i18n="nav_3">III. Attractors</a>
+        <a href="#sec-bcm" data-i18n="nav_4">IV. Plasticity</a>
+        <a href="#sec-ring" data-i18n="nav_5">V. Ring</a>
+      </div>
+      <div class="nav-group" id="nav-apps" hidden>
+        <a href="#sec-cls" data-i18n="nav_a">A. Classifier</a>
+        <a href="#sec-pca" data-i18n="nav_b">B. PCA</a>
+        <a href="#sec-op" data-i18n="nav_c">C. PDE Bench</a>
+        <a href="#sec-hs" data-i18n="nav_d">D. Sign Hopfield</a>
+        <a href="#sec-feas" data-i18n="nav_e">E. Feasibility</a>
+      </div>
       <div class="util-switch" role="group" aria-label="View & Language">
         <button type="button" id="btn-present" aria-pressed="false" data-i18n="btn_present" title="Toggle projector focus mode (P)">Present</button>
         <span class="lang-sep">·</span>
@@ -659,18 +880,26 @@ footer.colophon {
 
 <article class="essay">
   <header class="col paper-head" id="sec-top">
-    <div class="kicker" data-i18n="kicker">Neurophysics Final Project · Interactive Wave-Optics Study</div>
+    <div class="kicker" data-i18n="kicker">Optical Diffractive Neural Networks · Interactive Wave-Optics Study</div>
     <h1 data-i18n="title">Computing with Light, Organizing like Cortex</h1>
-    <p class="subtitle" data-i18n="subtitle">Five canonical neurophysics primitives—passive cable integration, lateral inhibition, spin-glass attractors, V1 orientation plasticity, and continuous head-direction manifolds—realized by coherent wave diffraction through trainable phase masks.</p>
+    <p class="subtitle" data-i18n="subtitle">Five canonical neurophysics primitives and classic optical neural network applications—simulated live via coherent wave diffraction through 8-bit trainable phase masks.</p>
     <dl class="byline-grid">
       <div class="byline-item"><dt data-i18n="meta_lam">Wavelength</dt><dd>λ = 532 nm</dd></div>
       <div class="byline-item"><dt data-i18n="meta_geom">Aperture / Pitch</dt><dd>64 × 64 · 16 µm</dd></div>
       <div class="byline-item"><dt data-i18n="meta_z">Layer Spacing</dt><dd>z = 30 mm</dd></div>
       <div class="byline-item"><dt data-i18n="meta_slm">Phase Quantization</dt><dd>8-bit SLM (256 lv)</dd></div>
-      <div class="byline-item"><dt data-i18n="meta_parity">JS–PyTorch Parity</dt><dd>max Δ = 3.0 × 10⁻⁵</dd></div>
+      <div class="byline-item"><dt data-i18n="meta_parity">JS–PyTorch Parity</dt><dd>max Δ = 4.7 × 10⁻⁴</dd></div>
     </dl>
+    <div class="hero-mode-bar">
+      <span data-i18n="hero_mode_hint"><strong>Two Interactive Views:</strong> switch between the 5 Neurophysics Primitives and the restored Classic Neural Applications &amp; Feasibility Benchmarks (key <code>M</code>).</span>
+      <div class="mode-switch" role="group" aria-label="Demo mode">
+        <button type="button" id="hero-mode-neuro" aria-pressed="true" data-i18n="mode_neuro">Neurophysics (5)</button>
+        <button type="button" id="hero-mode-apps" aria-pressed="false" data-i18n="mode_apps">Applications (5)</button>
+      </div>
+    </div>
   </header>
 
+  <div id="view-neuro" class="mode-view">
   <section class="col">
     <p data-i18n="intro_p1">Between an input aperture and a detector plane, monochromatic light propagating across free space performs an exact, fixed, fully connected linear transformation governed by scalar Rayleigh–Sommerfeld diffraction. Inserting thin phase-only masks <span class="math" data-tex="t_l(\mathbf{r}) = e^{i\phi_l(\mathbf{r})}">t<sub>l</sub>(<b>r</b>) = exp(iφ<sub>l</sub>(<b>r</b>))</span> turns propagation itself into a programmable synaptic medium—an <strong>Optical Diffractive Neural Network (ODNN)</strong>.</p>
     <p data-i18n="intro_p2">Because passive optics is strictly linear and reciprocal (<span class="math" data-tex="\mathcal{P}^\top = \mathcal{P}">𝒫<sup>⊤</sup> = 𝒫</span>) until photodetection, mapping biological computation onto light exposes which physical ingredients are actually essential. Below we build upward from single-pass spatial filtering (<strong>I</strong>), to signed lateral inhibition via optical phase (<strong>II</strong>), discrete spin-glass attractors (<strong>III</strong>), local unsupervised plasticity driven directly by wave reciprocity (<strong>IV</strong>), and continuous ring manifolds that break symmetry under physical hardware noise (<strong>V</strong>).</p>
@@ -1110,6 +1339,331 @@ footer.colophon {
       <figcaption class="academic" data-i18n="fig5_cap"><strong>Figure 5. Continuous ring attractor and hardware-induced symmetry breaking.</strong> Click anywhere around the glowing optical ring to inject a noisy directional cue, or apply non-zero angular velocity ω to watch the optical bump path-integrate around the circle. Toggle <em>2-bit SLM</em> or <em>Mask shift Δx = 2 px</em> to break rotational symmetry: in the bottom pinning map, the smooth ideal diagonal (0.63° mean drift) fractures into flat staircase plateaus corresponding to discrete pinned attractors (21.7° mean drift at 2-bit).</figcaption>
     </figure>
   </section>
+  </div><!-- /#view-neuro -->
+
+  <!-- ========================================================================= -->
+  <!-- MODE 2: RESTORED CLASSIC NEURAL APPLICATIONS & FEASIBILITY BENCHMARKS     -->
+  <!-- ========================================================================= -->
+  <div id="view-apps" class="mode-view" hidden>
+    <section class="col">
+      <p data-i18n="apps_intro_p1">Beyond canonical neurophysics primitives, this companion bench restores all classic ODNN application prototypes and multi-template benchmarks: passive <strong>10-class traffic-sign classification</strong> (<strong>A</strong>), an <strong>optical PCA autoencoder</strong> with a 4 × 4 physical aperture bottleneck (<strong>B</strong>), the full <strong>14-template × 4-model PDE neural operator</strong> study including traffic-sign out-of-distribution tests and PDE-residual loss (<strong>C</strong>), <strong>Hopfield associative memory</strong> on correlated traffic signs (<strong>D</strong>), and our empirical <strong>six-algorithm feasibility &amp; hardware boundary matrix</strong> (<strong>E</strong>).</p>
+      <div class="parity-note" data-i18n="apps_live_note">Every optical field below is computed live in your browser from 8-bit quantized phase masks exported from PyTorch (<code>d0</code>, <code>d2</code>, <code>d3</code>, <code>d5</code>) and verified to within 4.7 × 10⁻⁴ relative deviation. Physical bench perturbations at the bottom apply to all figures here too.</div>
+    </section>
+
+    <!-- ==================== SECTION A: TRAFFIC-SIGN CLASSIFIER ==================== -->
+    <section class="chapter" id="sec-cls">
+      <div class="col">
+        <span class="sec-num">APPLICATION A · PASSIVE OPTICS + |u|²</span>
+        <h2 data-i18n="sa_h2">Three Phase Masks Classifying Ten Traffic Signs</h2>
+        <p data-i18n="sa_p1">A 32 × 32 grayscale sign is amplitude-encoded at the input aperture and propagates through three passive phase-only masks (12,288 phase neurons). Ten 6 × 6 detector regions on the camera plane represent the ten classes—<strong>whichever box collects the most optical intensity <span class="math" data-tex="|u|^2">|u|²</span> wins</strong>, requiring zero reference beam and zero electronic matrix arithmetic.</p>
+      </div>
+
+      <figure class="wide lab">
+        <div class="fig-controls">
+          <div class="ctrl-group">
+            <span class="ctrl-label" data-i18n="a_pick">Select sign (click again to cycle sample)</span>
+            <div class="thumb-picker signs" id="cls-picker"></div>
+          </div>
+          <div class="ctrl-group">
+            <label class="range-ctrl">
+              <span data-i18n="a_noise">Input noise σ</span>
+              <input type="range" id="cls-noise" min="0" max="0.6" step="0.02" value="0">
+              <output id="cls-noise-out">0.00</output>
+            </label>
+            <button type="button" class="action-link" id="cls-reset" data-i18n="a_reset">Reset occlusion</button>
+          </div>
+        </div>
+
+        <div class="panel-grid cols-5">
+          <div class="plate">
+            <canvas id="cv-cls-in" class="interactive" width="256" height="256"></canvas>
+            <div class="plate-label"><strong data-i18n="a_pl_in">Input aperture</strong><span data-i18n="a_drag">drag to occlude</span></div>
+          </div>
+          <div class="plate">
+            <canvas id="cv-cls-p0" width="256" height="256"></canvas>
+            <div class="plate-label"><strong>|a₁|²</strong><span class="mono">z = 30mm</span></div>
+          </div>
+          <div class="plate">
+            <canvas id="cv-cls-p1" width="256" height="256"></canvas>
+            <div class="plate-label"><strong>|a₂|²</strong><span class="mono">z = 60mm</span></div>
+          </div>
+          <div class="plate">
+            <canvas id="cv-cls-p2" width="256" height="256"></canvas>
+            <div class="plate-label"><strong>|a₃|²</strong><span class="mono">z = 90mm</span></div>
+          </div>
+          <div class="plate">
+            <canvas id="cv-cls-out" width="256" height="256"></canvas>
+            <div class="plate-label"><strong data-i18n="a_pl_out">Detector plane</strong><span data-i18n="a_10box">10 class boxes</span></div>
+          </div>
+        </div>
+
+        <div class="panel-grid cls-readout" style="margin-top: 16px;">
+          <div class="chart-box">
+            <div class="chart-head">
+              <span class="chart-title" data-i18n="a_bars_t">Optical energy share across the 10 detector regions</span>
+              <span class="mono" style="font-size: 11px; color: var(--muted);" id="cls-sample-tag">sample 1/3</span>
+            </div>
+            <div class="bar-list" id="cls-bars"></div>
+          </div>
+          <div class="verdict-box">
+            <div class="verdict-stat">
+              <span data-i18n="a_v_lbl">Optical Verdict</span>
+              <b id="cls-verdict">—</b>
+              <small id="cls-truth">—</small>
+            </div>
+            <div class="verdict-stat">
+              <span data-i18n="a_eff_lbl">Detector Light Efficiency</span>
+              <b id="cls-eff">—</b>
+              <small data-i18n="a_eff_sub">Remaining light diffracts outside the 10 boxes (baseline trained without efficiency penalty).</small>
+            </div>
+          </div>
+        </div>
+
+        <details class="inspector" id="cls-mask-details">
+          <summary data-i18n="a_insp_sum">Inspect trained classifier phase masks (φ₁, φ₂, φ₃ · 12,288 phase neurons)</summary>
+          <div class="inspector-body">
+            <div class="panel-grid cols-3-eq">
+              <div class="plate"><canvas id="cv-cls-m0" width="192" height="192"></canvas><div class="plate-label"><strong>Mask φ₁</strong><span class="mono">[0, 2π)</span></div></div>
+              <div class="plate"><canvas id="cv-cls-m1" width="192" height="192"></canvas><div class="plate-label"><strong>Mask φ₂</strong><span class="mono">[0, 2π)</span></div></div>
+              <div class="plate"><canvas id="cv-cls-m2" width="192" height="192"></canvas><div class="plate-label"><strong>Mask φ₃</strong><span class="mono">[0, 2π)</span></div></div>
+            </div>
+          </div>
+        </details>
+
+        <figcaption class="academic" data-i18n="figa_cap"><strong>Figure A. Passive optical traffic-sign classifier (d0).</strong> Drag directly across the input sign to paint opaque occlusions or raise Gaussian noise σ. On 1,000 synthetic test signs (procedural shapes with affine jitter), both float32 and 8-bit SLM phase masks achieve 100% accuracy (1.01% detector efficiency); real-world street photos (GTSRB) remain untested.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ==================== SECTION B: OPTICAL PCA AUTOENCODER ==================== -->
+    <section class="chapter" id="sec-pca">
+      <div class="col">
+        <span class="sec-num">APPLICATION B · BALANCED HOMODYNE</span>
+        <h2 data-i18n="sb_h2">Optical PCA Autoencoder: Compressing Images Through 16 Pixels</h2>
+        <p data-i18n="sb_p1">Two encoder phase masks focus a 32 × 32 image onto an opaque screen with only a central <strong>4 × 4 open pinhole window</strong> (<span class="math" data-tex="k = 16">k = 16</span> complex optical modes = 32 real degrees of freedom). Two decoder masks then expand those 16 surviving pixels back into a reconstructed image read via balanced homodyne <span class="math" data-tex="\operatorname{Re}\{u e^{-i\theta}\}">Re{u e<sup>−iθ</sup>}</span>. Because the entire optical path is linear, minimizing reconstruction MSE learns an exact rank-32 PCA subspace.</p>
+      </div>
+
+      <figure class="wide lab">
+        <div class="fig-controls">
+          <div class="ctrl-group">
+            <span class="ctrl-label" data-i18n="b_pick">Test Images (20)</span>
+            <div class="thumb-picker imgs" id="pca-picker"></div>
+          </div>
+          <div class="ctrl-group">
+            <button type="button" class="action-link" id="pca-open" data-i18n="b_open">Open all 16 channels</button>
+          </div>
+        </div>
+
+        <div class="panel-grid cols-6">
+          <div class="plate">
+            <canvas id="cv-pca-in" width="160" height="160"></canvas>
+            <div class="plate-label"><strong data-i18n="b_pl_in">Input (32×32)</strong><span class="mono">1024 px</span></div>
+          </div>
+          <div class="plate">
+            <canvas id="cv-pca-bn" width="160" height="160"></canvas>
+            <div class="plate-label"><strong data-i18n="b_pl_bn">Bottleneck plane</strong><span class="mono">4×4 window</span></div>
+          </div>
+          <div class="plate">
+            <div class="codegrid" id="pca-code" aria-label="4x4 optical bottleneck channels"></div>
+            <div class="plate-label"><strong data-i18n="b_pl_ap">4×4 Aperture</strong><span data-i18n="b_click">click to block</span></div>
+          </div>
+          <div class="plate">
+            <canvas id="cv-pca-out" width="160" height="160"></canvas>
+            <div class="plate-label"><strong data-i18n="b_pl_opt">Optical Recon</strong><span class="mono" id="pca-tag-opt">—</span></div>
+          </div>
+          <div class="plate">
+            <canvas id="cv-pca-k" width="160" height="160"></canvas>
+            <div class="plate-label"><strong data-i18n="b_pl_k">Digital PCA-16</strong><span class="mono" id="pca-tag-k">—</span></div>
+          </div>
+          <div class="plate">
+            <canvas id="cv-pca-2k" width="160" height="160"></canvas>
+            <div class="plate-label"><strong data-i18n="b_pl_2k">Digital PCA-32</strong><span class="mono" id="pca-tag-2k">—</span></div>
+          </div>
+        </div>
+
+        <div class="metrics-row">
+          <span><span data-i18n="b_m_opt">Optical MSE</span><b id="pca-mse">—</b></span>
+          <span><span data-i18n="b_m_k">Digital PCA-16 MSE</span><b id="pca-mse-k">—</b></span>
+          <span><span data-i18n="b_m_2k">Digital PCA-32 MSE</span><b id="pca-mse-2k">—</b></span>
+          <span><span data-i18n="b_m_tx">Aperture transmission</span><b id="pca-tx">—</b></span>
+          <span><span data-i18n="b_m_ch">Open channels</span><b id="pca-open-cnt">16 / 16</b></span>
+        </div>
+
+        <details class="inspector" id="pca-mask-details">
+          <summary data-i18n="b_insp_sum">Inspect encoder (φ₁, φ₂) &amp; decoder (φ₃, φ₄) phase masks</summary>
+          <div class="inspector-body">
+            <div class="panel-grid cols-4">
+              <div class="plate"><canvas id="cv-pca-e0" width="160" height="160"></canvas><div class="plate-label"><strong>Enc φ₁</strong><span class="mono">[0, 2π)</span></div></div>
+              <div class="plate"><canvas id="cv-pca-e1" width="160" height="160"></canvas><div class="plate-label"><strong>Enc φ₂</strong><span class="mono">→ 4×4</span></div></div>
+              <div class="plate"><canvas id="cv-pca-d0" width="160" height="160"></canvas><div class="plate-label"><strong>Dec φ₃</strong><span class="mono">4×4 →</span></div></div>
+              <div class="plate"><canvas id="cv-pca-d1" width="160" height="160"></canvas><div class="plate-label"><strong>Dec φ₄</strong><span class="mono">[0, 2π)</span></div></div>
+            </div>
+          </div>
+        </details>
+
+        <figcaption class="academic" data-i18n="figb_cap"><strong>Figure B. Optical PCA linear autoencoder (d2).</strong> Click individual pixels in the 4 × 4 aperture grid to physically block complex optical channels and watch the homodyne reconstruction degrade live. Across the full test set, optical MSE is 0.0191—beating real PCA-16 (0.0202) and trailing real PCA-32 (0.0121); linear probing confirms the 2-mask optical encoder captures 96.3% of PCA-32 variance while the 2-mask optical decoder is the primary accuracy bottleneck.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ==================== SECTION C: 14-TEMPLATE PDE NEURAL OPERATOR ==================== -->
+    <section class="chapter" id="sec-op">
+      <div class="col">
+        <span class="sec-num">APPLICATION C · 14-TEMPLATE × 4-MODEL BENCHMARK</span>
+        <h2 data-i18n="sc_h2">2D PDE Neural Operator: Full 14-Template &amp; Loss Comparison</h2>
+        <p data-i18n="sc_p1">This restores the complete benchmark suite of <span class="math" data-tex="u - 4\nabla^2 u = f">u − 4∇²u = f</span> across <strong>all four training regimes</strong> (broadband Deep-Ritz energy, broadband supervised, narrowband strong-form PDE residual, and narrowband supervised) and <strong>all 14 original test templates</strong>—spanning smooth random fields, rough high-frequency fields, near-white noise, a point-source Green's function, and an out-of-distribution traffic sign.</p>
+      </div>
+
+      <figure class="wide lab">
+        <div class="fig-controls">
+          <div class="ctrl-group">
+            <span class="ctrl-label" data-i18n="c_mod_lbl">Trained Model</span>
+            <div class="seg" id="op-models"></div>
+          </div>
+          <div class="ctrl-group">
+            <span class="ctrl-label" data-i18n="c_inp_lbl">Template (14)</span>
+            <div class="seg" id="op-inputs"></div>
+          </div>
+          <div class="ctrl-group">
+            <span class="ctrl-label" data-i18n="c_brush_lbl">Draw Source</span>
+            <button type="button" class="action-link" id="op-pos" aria-pressed="true">+f</button>
+            <button type="button" class="action-link" id="op-neg" aria-pressed="false">−f</button>
+            <label class="range-ctrl">
+              <span data-i18n="c_rad">Radius</span>
+              <input type="range" id="op-size" min="0" max="6" step="1" value="1">
+              <output id="op-size-out">1 px</output>
+            </label>
+            <button type="button" class="action-link" id="op-clear" data-i18n="c_clear">Clear</button>
+          </div>
+        </div>
+
+        <div class="panel-grid cols-4">
+          <div class="plate">
+            <canvas id="cv-op-f" class="interactive" width="256" height="256"></canvas>
+            <div class="plate-label"><strong data-i18n="op_pl_f">Source f</strong><span data-i18n="op_drag">drag to draw</span></div>
+          </div>
+          <div class="plate">
+            <canvas id="cv-op-u" width="256" height="256"></canvas>
+            <div class="plate-label"><strong data-i18n="op_pl_u">Exact solution u*</strong><span class="mono">κ = 4 px²</span></div>
+          </div>
+          <div class="plate">
+            <canvas id="cv-op-y" width="256" height="256"></canvas>
+            <div class="plate-label"><strong data-i18n="op_pl_y">Optical 4f y_opt</strong><span data-i18n="c_homodyne">homodyne</span></div>
+          </div>
+          <div class="plate">
+            <canvas id="cv-op-e" width="256" height="256"></canvas>
+            <div class="plate-label"><strong data-i18n="op_pl_e">Error y_opt − u*</strong><span data-i18n="c_samescale">same scale</span></div>
+          </div>
+        </div>
+
+        <div class="cbar-wrap">
+          <span data-i18n="op_neg_lbl">− negative sink</span>
+          <div class="cbar" id="cbar-op-signed"></div>
+          <span data-i18n="op_pos_lbl">+ positive source</span>
+        </div>
+
+        <div class="metrics-row">
+          <span><span data-i18n="c_m_full">Full-plane rel. L2 error</span><b id="op-err-full">—</b></span>
+          <span><span data-i18n="c_m_cen">Central 32×32 rel. L2</span><b id="op-err-cen">—</b></span>
+          <span><span data-i18n="c_m_eff">Optical transmission</span><b id="op-eff">—</b></span>
+          <span><span data-i18n="op_m_type">Training objective</span><b id="op-mode-tag">—</b></span>
+        </div>
+
+        <div class="panel-grid cols-2" style="margin-top: 14px;">
+          <div class="chart-box">
+            <div class="chart-head">
+              <span class="chart-title" data-i18n="op_ch1_t">(a) Effective transfer function |H(k)| across all 4 models</span>
+              <div class="legend" id="op-tf-legend"></div>
+            </div>
+            <svg id="svg-op-tf" class="plot" viewBox="0 0 420 205"></svg>
+          </div>
+          <div class="chart-box">
+            <div class="chart-head">
+              <span class="chart-title" data-i18n="op_ch2_t">(b) Relative L2 error vs. input roughness k_c (4 models)</span>
+              <div class="legend" id="op-kc-legend"></div>
+            </div>
+            <svg id="svg-op-kc" class="plot" viewBox="0 0 420 205"></svg>
+          </div>
+        </div>
+
+        <figcaption class="academic" data-i18n="figc_cap"><strong>Figure C. Full 14-template PDE operator comparison (d5).</strong> Compare broadband Ritz energy against narrowband strong-form PDE residual (which overweights k⁴ terms and distorts DC gain) and narrowband supervised training (which blows up on high-k inputs). Notice that on the out-of-distribution <em>Traffic Sign</em> template, broadband 4f optics achieves 3.4% error (and shrinks to 0.77% with 96 × 96 oversized masks in <code>d5b</code>).</figcaption>
+      </figure>
+    </section>
+
+    <!-- ==================== SECTION D: HOPFIELD TRAFFIC SIGNS ==================== -->
+    <section class="chapter" id="sec-hs">
+      <div class="col">
+        <span class="sec-num">APPLICATION D · OPTOELECTRONIC FEEDBACK</span>
+        <h2 data-i18n="sd_h2">Optical Hopfield Memory on Correlated Traffic Signs</h2>
+        <p data-i18n="sd_p1">This restores the original 6 traffic-sign patterns binarized onto an 8 × 8 (64-neuron) optical Hopfield network (3 phase masks, Kanter–Sompolinsky pseudo-inverse fidelity <strong>0.9999</strong>). Comparing this against Section III's orthogonalized geometric patterns exposes a key associative-memory lesson: traffic signs share strong spatial overlap (mean pairwise correlation <strong>0.60</strong> vs. <strong>0.11</strong>), so basins of attraction are narrower for <em>both</em> optical and digital networks identically.</p>
+      </div>
+
+      <figure class="wide lab">
+        <div class="fig-controls">
+          <div class="ctrl-group">
+            <span class="ctrl-label" data-i18n="d_pat">Traffic Sign (6)</span>
+            <div class="seg" id="hs-patterns"></div>
+          </div>
+          <div class="ctrl-group">
+            <label class="range-ctrl">
+              <span data-i18n="h_flip">Bit flips</span>
+              <input type="range" id="hs-flip" min="0" max="45" step="5" value="20">
+              <output id="hs-flip-out">20%</output>
+            </label>
+            <button type="button" class="action-link" id="hs-occlude" data-i18n="h_occ">Half occlude</button>
+            <button type="button" class="action-link" id="hs-reroll" data-i18n="h_reroll">Resample</button>
+          </div>
+        </div>
+
+        <div class="panel-grid cols-6">
+          <div class="plate">
+            <canvas id="cv-hs-gt" width="128" height="128"></canvas>
+            <div class="plate-label"><strong data-i18n="h_pl_gt">Stored ξ^μ</strong><span class="mono">8×8</span></div>
+          </div>
+          <div class="plate">
+            <canvas id="cv-hs-s0" class="interactive" width="128" height="128"></canvas>
+            <div class="plate-label"><strong data-i18n="h_pl_s0">Input s(0)</strong><span class="mono" id="hs-m0">—</span></div>
+            <span class="plate-sub" data-i18n="h_click">click spins to flip</span>
+          </div>
+          <div class="plate">
+            <canvas id="cv-hs-s1" width="128" height="128"></canvas>
+            <div class="plate-label"><strong>t = 1</strong><span class="mono" id="hs-m1">—</span></div>
+          </div>
+          <div class="plate">
+            <canvas id="cv-hs-s2" width="128" height="128"></canvas>
+            <div class="plate-label"><strong>t = 2</strong><span class="mono" id="hs-m2">—</span></div>
+          </div>
+          <div class="plate">
+            <canvas id="cv-hs-s3" width="128" height="128"></canvas>
+            <div class="plate-label"><strong>t = 3</strong><span class="mono" id="hs-m3">—</span></div>
+          </div>
+          <div class="plate">
+            <canvas id="cv-hs-sf" width="128" height="128"></canvas>
+            <div class="plate-label"><strong data-i18n="h_pl_sf">t = 6 (final)</strong><span class="mono" id="hs-mf">—</span></div>
+          </div>
+        </div>
+
+        <div class="metrics-row">
+          <span><span data-i18n="h_m_fid">Optical matrix fidelity</span><b>0.9999</b></span>
+          <span><span data-i18n="h_m_e0">Initial energy E(0)</span><b id="hs-e0">—</b></span>
+          <span><span data-i18n="h_m_ef">Final energy E(6)</span><b id="hs-ef">—</b></span>
+          <span><span data-i18n="h_m_state">Attractor state</span><b id="hs-verdict">—</b></span>
+        </div>
+
+        <figcaption class="academic" data-i18n="figd_cap"><strong>Figure D. Optical Hopfield memory on correlated traffic signs (d3).</strong> At P = 4 signs and 20% bit flips, 3-mask optical pseudo-inverse matches digital pseudo-inverse identically (99.0% exact recall vs. 50.0% digital Hebbian). At P = 6 signs on 8 × 8, <em>Stop</em> and <em>No-Entry</em> binarize nearly identically, illustrating correlation-limited capacity rather than optical error.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ==================== SECTION E: FEASIBILITY & HARDWARE BOUNDARIES ==================== -->
+    <section class="chapter" id="sec-feas">
+      <div class="col">
+        <span class="sec-num">APPLICATION E · EMPIRICAL SUMMARY</span>
+        <h2 data-i18n="se_h2">Six-Algorithm Feasibility &amp; Optical Hardware Boundaries</h2>
+        <p data-i18n="se_p1">Passive free-space diffraction and phase modulation are strictly linear in the complex field until photodetection. Mapping classical neural algorithms onto ODNNs therefore separates cleanly into four physical tiers—from <strong>zero-electronics passive masks</strong> to <strong>balanced homodyne</strong>, <strong>optoelectronic feedback</strong>, and <strong>in-situ interferometry</strong>. Every measured number below comes directly from <code>results/*.json</code>; untested items are explicitly labeled.</p>
+      </div>
+      <div class="wide" style="margin-top: 22px;">
+        <div class="feas-list" id="feas-list"></div>
+      </div>
+    </section>
+  </div><!-- /#view-apps -->
 
   <!-- ==================== SUBTLE OPTICAL BENCH PERTURBATIONS ==================== -->
   <section class="col">
@@ -1148,8 +1702,8 @@ footer.colophon {
   </section>
 </article>
 
-<script src="odnn_sim.js?v=2"></script>
-<script src="data.js?v=2"></script>
+<script src="odnn_sim.js?v=3"></script>
+<script src="data.js?v=3"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" onload="window.__renderMath && window.__renderMath()"></script>
 <script>
 (function () {
@@ -1241,10 +1795,10 @@ footer.colophon {
       r_pin_t: "Continuous SO(2) symmetry breaking: final heading θ̂(25) vs. initial heading θ₀ (0° → 360°)",
       fig5_cap: "<strong>Figure 5. Continuous ring attractor and hardware-induced symmetry breaking.</strong> Click anywhere around the glowing optical ring to inject a noisy directional cue, or apply non-zero angular velocity ω to watch the optical bump path-integrate around the circle. Toggle <em>2-bit SLM</em> or <em>Mask shift Δx = 2 px</em> to break rotational symmetry: in the bottom pinning map, the smooth ideal diagonal (0.63° mean drift) fractures into flat staircase plateaus corresponding to discrete pinned attractors (21.7° mean drift at 2-bit).",
       hw_title: "Physical Bench Perturbations (SLM quantization & alignment)",
-      hw_desc: "All phase masks above were trained for ideal alignment. Perturb any physical bench parameter below to inspect how fabrication and alignment tolerances propagate simultaneously through Figures 1–5.",
+      hw_desc: "All phase masks above were trained for ideal alignment. Perturb any physical bench parameter below to inspect how fabrication and alignment tolerances propagate simultaneously through both Neurophysics and Applications views.",
       hw_bits: "SLM phase depth", hw_lam: "Wavelength drift Δλ", hw_z: "Layer spacing Δz", hw_shift: "Mask 2 lateral shift Δx",
       hw_reset: "Restore ideal bench",
-      footer: "<strong>Methods &amp; Verification.</strong> Free-space propagation uses the Matsushima–Shimobaba band-limited angular spectrum method (λ = 532 nm, pixel pitch 16 µm, layer spacing 30 mm, 64 × 64 finite aperture padded to 128 × 128). All browser calculations—including the backward phase-conjugate optical adjoint—run directly in client-side JavaScript (<code>odnn_sim.js</code>) and match PyTorch float32 evaluation of the same 8-bit masks within 3.0 × 10⁻⁵ worst relative deviation across all five primitives.",
+      footer: "<strong>Methods &amp; Verification.</strong> Free-space propagation uses the Matsushima–Shimobaba band-limited angular spectrum method (λ = 532 nm, pixel pitch 16 µm, layer spacing 30 mm, 64 × 64 finite aperture padded to 128 × 128). All browser calculations—including the backward phase-conjugate optical adjoint—run directly in client-side JavaScript (<code>odnn_sim.js</code>) and match PyTorch float32 evaluation of the same 8-bit masks within 4.7 × 10⁻⁴ worst relative deviation across all nine models.",
       // dynamic tokens
       exact_target: "Exact 1/(1+λ²k²)",
       leg_ritz: "Ritz (label-free)", leg_broad: "Broadband", leg_narrow: "Narrowband",
@@ -1265,6 +1819,47 @@ footer.colophon {
       r_leg_init: "Initial cue r(0)", r_leg_fin: "Settled bump r(25)",
       r_leg_diag: "Exact SO(2) (y = x)", r_leg_8b: "Ideal 8-bit optical (0.63°)", r_leg_2b: "2-bit SLM pinning (21.7°)", r_leg_cur: "Active bench",
       r_bench_ideal: "Ideal 8-bit",
+      // Mode switcher & Mode 2 (Applications & Benchmarks)
+      mode_neuro: "Neurophysics (5)", mode_apps: "Applications (5)",
+      nav_a: "A. Classifier", nav_b: "B. PCA", nav_c: "C. PDE Bench", nav_d: "D. Sign Hopfield", nav_e: "E. Feasibility",
+      hero_mode_hint: "<strong>Two Interactive Views:</strong> switch between the 5 Neurophysics Primitives and the restored Classic Neural Applications &amp; Feasibility Benchmarks (key <code>M</code>).",
+      apps_intro_p1: "Beyond canonical neurophysics primitives, this companion bench restores all classic ODNN application prototypes and multi-template benchmarks: passive <strong>10-class traffic-sign classification</strong> (<strong>A</strong>), an <strong>optical PCA autoencoder</strong> with a 4 × 4 physical aperture bottleneck (<strong>B</strong>), the full <strong>14-template × 4-model PDE neural operator</strong> study including traffic-sign out-of-distribution tests and PDE-residual loss (<strong>C</strong>), <strong>Hopfield associative memory</strong> on correlated traffic signs (<strong>D</strong>), and our empirical <strong>six-algorithm feasibility &amp; hardware boundary matrix</strong> (<strong>E</strong>).",
+      apps_live_note: "Every optical field below is computed live in your browser from 8-bit quantized phase masks exported from PyTorch (<code>d0</code>, <code>d2</code>, <code>d3</code>, <code>d5</code>) and verified to within 4.7 × 10⁻⁴ relative deviation. Press <code>1</code>–<code>5</code> to jump between sections or <code>M</code> to switch modes.",
+      sa_h2: "Three Phase Masks Classifying Ten Traffic Signs",
+      sa_p1: 'A 32 × 32 grayscale sign is amplitude-encoded at the input aperture and propagates through three passive phase-only masks (12,288 phase neurons). Ten 6 × 6 detector regions on the camera plane represent the ten classes—<strong>whichever box collects the most optical intensity <span class="math" data-tex="|u|^2">|u|²</span> wins</strong>, requiring zero reference beam and zero electronic matrix arithmetic.',
+      a_pick: "Select sign (click again to cycle sample)", a_noise: "Input noise σ", a_reset: "Reset occlusion",
+      a_pl_in: "Input aperture", a_drag: "drag to occlude", a_pl_out: "Detector plane", a_10box: "10 class boxes",
+      a_bars_t: "Optical energy share across the 10 detector regions", a_v_lbl: "Optical Verdict",
+      a_eff_lbl: "Detector Light Efficiency", a_eff_sub: "Remaining light diffracts outside the 10 boxes (baseline trained without efficiency penalty).",
+      a_insp_sum: "Inspect trained classifier phase masks (φ₁, φ₂, φ₃ · 12,288 phase neurons)",
+      figa_cap: "<strong>Figure A. Passive optical traffic-sign classifier (d0).</strong> Drag directly across the input sign to paint opaque occlusions or raise Gaussian noise σ. On 1,000 synthetic test signs (procedural shapes with affine jitter), both float32 and 8-bit SLM phase masks achieve 100% accuracy (1.01% detector efficiency); real-world street photos (GTSRB) remain untested.",
+      a_truth_tag: "truth", a_verdict_ok: "Correct classification", a_verdict_bad: "Misclassified — true class: ", a_sample: "sample ",
+      sb_h2: "Optical PCA Autoencoder: Compressing Images Through 16 Pixels",
+      sb_p1: 'Two encoder phase masks focus a 32 × 32 image onto an opaque screen with only a central <strong>4 × 4 open pinhole window</strong> (<span class="math" data-tex="k = 16">k = 16</span> complex optical modes = 32 real degrees of freedom). Two decoder masks then expand those 16 surviving pixels back into a reconstructed image read via balanced homodyne <span class="math" data-tex="\\operatorname{Re}\\{u e^{-i\\theta}\\}">Re{u e<sup>−iθ</sup>}</span>. Because the entire optical path is linear, minimizing reconstruction MSE learns an exact rank-32 PCA subspace.',
+      b_pick: "Test Images (20)", b_open: "Open all 16 channels",
+      b_pl_in: "Input (32×32)", b_pl_bn: "Bottleneck plane", b_pl_ap: "4×4 Aperture", b_click: "click to block",
+      b_pl_opt: "Optical Recon", b_pl_k: "Digital PCA-16", b_pl_2k: "Digital PCA-32",
+      b_m_opt: "Optical MSE", b_m_k: "Digital PCA-16 MSE", b_m_2k: "Digital PCA-32 MSE",
+      b_m_tx: "Aperture transmission", b_m_ch: "Open channels",
+      b_insp_sum: "Inspect encoder (φ₁, φ₂) & decoder (φ₃, φ₄) phase masks",
+      figb_cap: "<strong>Figure B. Optical PCA linear autoencoder (d2).</strong> Click individual pixels in the 4 × 4 aperture grid to physically block complex optical channels and watch the homodyne reconstruction degrade live. Across the full test set, optical MSE is 0.0191—beating real PCA-16 (0.0202) and trailing real PCA-32 (0.0121); linear probing confirms the 2-mask optical encoder captures 96.3% of PCA-32 variance while the 2-mask optical decoder is the primary accuracy bottleneck.",
+      sc_h2: "2D PDE Neural Operator: Full 14-Template & Loss Comparison",
+      sc_p1: 'This restores the complete benchmark suite of <span class="math" data-tex="u - 4\\nabla^2 u = f">u − 4∇²u = f</span> across <strong>all four training regimes</strong> (broadband Deep-Ritz energy, broadband supervised, narrowband strong-form PDE residual, and narrowband supervised) and <strong>all 14 original test templates</strong>—spanning smooth random fields, rough high-frequency fields, near-white noise, a point-source Green’s function, and an out-of-distribution traffic sign.',
+      c_mod_lbl: "Trained Model", c_inp_lbl: "Template (14)", c_brush_lbl: "Draw Source", c_rad: "Radius",
+      op_pl_f: "Source f", op_drag: "drag to draw", op_pl_u: "Exact solution u*", op_pl_y: "Optical 4f y_opt", op_pl_e: "Error y_opt − u*",
+      op_neg_lbl: "− negative sink", op_pos_lbl: "+ positive source", op_m_type: "Training objective",
+      op_ch1_t: "(a) Effective transfer function |H(k)| across all 4 models",
+      op_ch2_t: "(b) Relative L2 error vs. input roughness k_c (4 models)",
+      figc_cap: "<strong>Figure C. Full 14-template PDE operator comparison (d5).</strong> Compare broadband Ritz energy against narrowband strong-form PDE residual (which overweights k⁴ terms and distorts DC gain) and narrowband supervised training (which blows up on high-k inputs). Notice that on the out-of-distribution <em>Traffic Sign</em> template, broadband 4f optics achieves 3.4% error (and shrinks to 0.77% with 96 × 96 oversized masks in <code>d5b</code>).",
+      leg_residual: "Narrowband Residual", op_single_pt: "1 px", op_label_free: "Label-free physics", op_supervised: "Supervised (u*)",
+      sd_h2: "Optical Hopfield Memory on Correlated Traffic Signs",
+      sd_p1: "This restores the original 6 traffic-sign patterns binarized onto an 8 × 8 (64-neuron) optical Hopfield network (3 phase masks, Kanter–Sompolinsky pseudo-inverse fidelity <strong>0.9999</strong>). Comparing this against Section III's orthogonalized geometric patterns exposes a key associative-memory lesson: traffic signs share strong spatial overlap (mean pairwise correlation <strong>0.60</strong> vs. <strong>0.11</strong>), so basins of attraction are narrower for <em>both</em> optical and digital networks identically.",
+      d_pat: "Traffic Sign (6)",
+      figd_cap: "<strong>Figure D. Optical Hopfield memory on correlated traffic signs (d3).</strong> At P = 4 signs and 20% bit flips, 3-mask optical pseudo-inverse matches digital pseudo-inverse identically (99.0% exact recall vs. 50.0% digital Hebbian). At P = 6 signs on 8 × 8, <em>Stop</em> and <em>No-Entry</em> binarize nearly identically, illustrating correlation-limited capacity rather than optical error.",
+      se_h2: "Six-Algorithm Feasibility & Optical Hardware Boundaries",
+      se_p1: "Passive free-space diffraction and phase modulation are strictly linear in the complex field until photodetection. Mapping classical neural algorithms onto ODNNs therefore separates cleanly into four physical tiers—from <strong>zero-electronics passive masks</strong> to <strong>balanced homodyne</strong>, <strong>optoelectronic feedback</strong>, and <strong>in-situ interferometry</strong>. Every measured number below comes directly from <code>results/*.json</code>; untested items are explicitly labeled.",
+      feas_verified: "Prototype verified", feas_untested: "Paper analysis (untested)",
+      feas_dt_mech: "Optical mechanism", feas_dt_res: "Measured result", feas_dt_hw: "Required hardware",
     },
     zh: {
       running_head: "神經物理 · 光學繞射計算",
@@ -1343,10 +1938,10 @@ footer.colophon {
       r_pin_t: "連續 SO(2) 對稱破缺：最終頭向角 θ̂(25) 對初始角 θ₀（0° → 360°）",
       fig5_cap: "<strong>圖 5：連續環形吸引子與硬體誘導之對稱破缺。</strong>直接點擊發光光環任一位置注入雜訊方向線索，或施加非零角速度 ω 觀看光學活動峰沿環路徑積分。切換至 <em>2-bit SLM</em> 或<em>橫移 Δx = 2 px</em>，即可在下方的釘扎圖看見原本貼合對角線的連續流形（平均漂移 0.63°）斷裂成數個平坦階梯（2-bit 平均漂移 21.7°）。",
       hw_title: "實驗台物理擾動（SLM 量化與光路對準誤差）",
-      hw_desc: "上方所有相位板皆在理想對準條件下訓練。調整以下任一硬體參數，可同步觀察製程與對準誤差如何影響圖 1 至圖 5 的物理計算結果。",
+      hw_desc: "上方所有相位板皆在理想對準條件下訓練。調整以下任一硬體參數，可同步觀察製程與對準誤差如何影響「神經物理原語」與「經典應用實驗」兩個視圖中的所有物理模擬。",
       hw_bits: "SLM 相位位元數", hw_lam: "雷射波長偏移 Δλ", hw_z: "層距誤差 Δz", hw_shift: "第 2 片相位板橫移 Δx",
       hw_reset: "恢復理想光路",
-      footer: "<strong>模擬方法與驗證：</strong>自由空間傳播採用 Matsushima–Shimobaba 頻帶限制角譜法（λ = 532 nm、像素距 16 µm、層距 30 mm、64 × 64 有限孔徑零填充至 128 × 128）。所有瀏覽器計算（含相位共軛光學伴隨梯度）皆由純 JavaScript（<code>odnn_sim.js</code>）即時執行，在相同 8-bit 相位板下與 PyTorch float32 參考輸出的最大相對偏差為 3.0 × 10⁻⁵。",
+      footer: "<strong>模擬方法與驗證：</strong>自由空間傳播採用 Matsushima–Shimobaba 頻帶限制角譜法（λ = 532 nm、像素距 16 µm、層距 30 mm、64 × 64 有限孔徑零填充至 128 × 128）。所有瀏覽器計算（含相位共軛光學伴隨梯度）皆由純 JavaScript（<code>odnn_sim.js</code>）即時執行，在相同 8-bit 相位板下與 PyTorch float32 參考輸出的最大相對偏差為 4.7 × 10⁻⁴（涵蓋全部 9 組模型）。",
       exact_target: "理論值 1/(1+λ²k²)",
       leg_ritz: "Ritz（無標籤）", leg_broad: "寬頻監督", leg_narrow: "窄頻監督",
       leg_wta_hom: "光學外差 WTA", leg_wta_sq: "無抑制 (W = I)", leg_wta_int: "僅光強 |u|²",
@@ -1366,6 +1961,47 @@ footer.colophon {
       r_leg_init: "初始雜訊線索 r(0)", r_leg_fin: "穩態光學峰 r(25)",
       r_leg_diag: "理想 SO(2) (y = x)", r_leg_8b: "理想 8-bit 光學（0.63°）", r_leg_2b: "2-bit SLM 釘扎（21.7°）", r_leg_cur: "當前光學平台",
       r_bench_ideal: "理想 8-bit",
+      // Mode switcher & Mode 2 (Applications & Benchmarks)
+      mode_neuro: "神經物理原語 (5)", mode_apps: "經典應用實驗 (5)",
+      nav_a: "A. 號誌分類", nav_b: "B. PCA 編解碼", nav_c: "C. PDE 全範本", nav_d: "D. 號誌 Hopfield", nav_e: "E. 可行性總覽",
+      hero_mode_hint: "<strong>雙模式互動實驗台：</strong>可隨時切換「五項神經物理原語」與完整還原的「經典神經網路應用與可行性基準」（快捷鍵 <code>M</code>）。",
+      apps_intro_p1: "除了五項神經物理基礎原語外，此模式完整還原早期的 ODNN 應用原型與全範本基準實驗：純被動光學的<strong>十類交通號誌分類</strong>（<strong>A</strong>）、具備 4 × 4 實體光圈瓶頸的<strong>光學 PCA 自編碼器</strong>（<strong>B</strong>）、完整收錄 <strong>14 種熱源範本 × 4 種訓練模型</strong>（含交通號誌分佈外測試與 PDE 殘差損失）的 <strong>PDE 神經算子基準</strong>（<strong>C</strong>）、記憶高相關性交通號誌的 <strong>Hopfield 聯想記憶</strong>（<strong>D</strong>），以及明列硬體物理邊界的<strong>六項演算法可行性總覽</strong>（<strong>E</strong>）。",
+      apps_live_note: "以下所有光場皆由瀏覽器即時模擬 PyTorch 匯出的 8-bit 量化相位板（<code>d0</code>、<code>d2</code>、<code>d3</code>、<code>d5</code>），與 PyTorch 參考值最大相對偏差在 4.7 × 10⁻⁴ 以內。可按 <code>1</code>–<code>5</code> 跳轉章節，或按 <code>M</code> 切換模式；頁尾物理擾動滑桿亦同步套用於所有實驗。",
+      sa_h2: "三片被動相位板辨識十種交通號誌",
+      sa_p1: '將 32 × 32 灰階號誌以振幅編碼於輸入孔徑，光波依序穿過三片純相位繞射板（共 12,288 個相位神經元）後抵達偵測面。相機平面上的十個 6 × 6 偵測區各代表一類——<strong>收集到最多光強 <span class="math" data-tex="|u|^2">|u|²</span> 的方框即為分類結果</strong>，全程不需要參考光，也不需要任何電子矩陣運算。',
+      a_pick: "選取號誌（再次點擊切換測試樣本）", a_noise: "輸入雜訊 σ", a_reset: "還原遮擋",
+      a_pl_in: "輸入孔徑", a_drag: "拖曳塗黑遮擋", a_pl_out: "光學偵測面", a_10box: "10 個類別偵測區",
+      a_bars_t: "十個偵測區收到的光能佔比", a_v_lbl: "光學分類判定",
+      a_eff_lbl: "偵測區總集光率", a_eff_sub: "其餘光場繞射落於十個方框之外（基準模型未加光效率懲罰項）。",
+      a_insp_sum: "檢視訓練完成的分類器相位板（φ₁, φ₂, φ₃ · 共 12,288 個相位神經元）",
+      figa_cap: "<strong>圖 A：純被動光學交通號誌分類器（d0）。</strong>直接在輸入號誌上拖曳即可繪製不透明遮擋，或拉高高斯雜訊 σ 測試強健性。在 1,000 張合成測試號誌上，float32 與 8-bit SLM 均達 100% 準確率（偵測區光效率 1.01%）；真實街拍資料集（GTSRB）尚未實測。",
+      a_truth_tag: "正解", a_verdict_ok: "分類正確", a_verdict_bad: "分類錯誤，正解為：", a_sample: "樣本 ",
+      sb_h2: "光學 PCA 自編碼器：把影像壓進 16 個像素再還原",
+      sb_p1: '兩片編碼相位板將 32 × 32 影像聚焦到一塊中央僅開出 <strong>4 × 4 針孔視窗</strong>的不透明遮罩（<span class="math" data-tex="k = 16">k = 16</span> 個複數光學通道 = 32 個實數自由度），再由兩片解碼相位板展開並以平衡外差偵測 <span class="math" data-tex="\\operatorname{Re}\\{u e^{-i\\theta}\\}">Re{u e<sup>−iθ</sup>}</span> 讀出還原影像。由於整條光路皆為線性，最小化還原 MSE 學到的子空間在數學上等價於秩 32 的 PCA。',
+      b_pick: "測試影像（共 20 張）", b_open: "打開全部 16 通道",
+      b_pl_in: "輸入影像（32×32）", b_pl_bn: "瓶頸平面光強", b_pl_ap: "4×4 實體光圈", b_click: "點擊阻擋通道",
+      b_pl_opt: "光學還原影像", b_pl_k: "數位 PCA-16", b_pl_2k: "數位 PCA-32",
+      b_m_opt: "光學還原 MSE", b_m_k: "數位 PCA-16 MSE", b_m_2k: "數位 PCA-32 MSE",
+      b_m_tx: "光圈穿透率", b_m_ch: "開啟通道數",
+      b_insp_sum: "檢視編碼器（φ₁, φ₂）與解碼器（φ₃, φ₄）相位板",
+      figb_cap: "<strong>圖 B：光學 PCA 線性自編碼器（d2）。</strong>點擊 4 × 4 光圈網格中的個別像素，可即時模擬物理阻擋特定複數光學通道並觀察外差還原品質的變化。全測試集光學 MSE 為 0.0191，優於實數 PCA-16（0.0202）而略遜於 PCA-32（0.0121）；線性探針實驗證實 2 片式編碼器已保留 96.3% 的 PCA-32 變異量，精準度瓶頸主要來自 2 片式光學解碼器。",
+      sc_h2: "二維 PDE 神經算子：完整 14 種範本與 4 種損失函數對照",
+      sc_p1: '完整還原 <span class="math" data-tex="u - 4\\nabla^2 u = f">u − 4∇²u = f</span> 基準測試，涵蓋<strong>四種訓練模式</strong>（寬頻 Ritz 能量、寬頻監督、窄頻強形式 PDE 殘差、窄頻監督）與<strong>全部 14 種原始測試範本</strong>——包括 8 組平滑隨機場、多組高頻粗糙場、近白雜訊、點熱源格林函數，以及分佈外（OOD）交通號誌。',
+      c_mod_lbl: "訓練模型（4 種）", c_inp_lbl: "測試範本（14 種）", c_brush_lbl: "手繪熱源", c_rad: "筆刷半徑",
+      op_pl_f: "輸入熱源 f", op_drag: "拖曳繪製熱源", op_pl_u: "精確理論解 u*", op_pl_y: "4f 光學解 y_opt", op_pl_e: "殘差 y_opt − u*",
+      op_neg_lbl: "− 負冷源", op_pos_lbl: "+ 正熱源", op_m_type: "訓練目標類型",
+      op_ch1_t: "(a) 四種模型的等效空間頻率轉移函數 |H(k)|",
+      op_ch2_t: "(b) 相對 L2 誤差隨輸入粗糙度 k_c 之變化（4 模型）",
+      figc_cap: "<strong>圖 C：完整 14 範本 PDE 算子基準（d5）。</strong>可直觀比較寬頻 Ritz 變分能量、窄頻強形式 PDE 殘差（會過度加權 k⁴ 高頻並扭曲直流增益）與窄頻監督訓練（高頻嚴重發散）。在分佈外的<em>交通號誌</em>範本上，寬頻 4f 光學誤差僅 3.4%（而在 <code>d5b</code> 放大相位板至 96 × 96 後更降至 0.77%）。",
+      leg_residual: "窄頻 PDE 殘差", op_single_pt: "單點", op_label_free: "無標籤物理損失", op_supervised: "監督式（需真解 u*）",
+      sd_h2: "高相關性交通號誌上的光學 Hopfield 聯想記憶",
+      sd_p1: "還原早期將 6 種交通號誌二值化至 8 × 8（64 神經元）的光學 Hopfield 記憶實驗（3 片相位板、Kanter–Sompolinsky 偽逆權重保真度 <strong>0.9999</strong>）。與神經物理模式第三章的幾何圖案對照可發現：交通號誌彼此空間重疊度高（平均兩兩相關度達 <strong>0.60</strong>，幾何圖案僅 <strong>0.11</strong>），因此無論光學或數位網路的吸引盆皆同等變窄。",
+      d_pat: "記憶號誌（6 種）",
+      figd_cap: "<strong>圖 D：交通號誌光學 Hopfield 聯想記憶（d3）。</strong>記憶 P = 4 個號誌且施加 20% 翻轉雜訊時，三片式光學偽逆網路與數位偽逆完全吻合（99.0% 精確回想，遠勝數位赫布的 50.0%）。擴增至 P = 6 時，「停車再開」與「禁止進入」在 8 × 8 下二值化幾乎重疊，反映的是資料相關性上限而非光學誤差。",
+      se_h2: "六項演算法可行性與光學硬體物理邊界總覽",
+      se_p1: "被動自由空間繞射與相位調變在偵測器之前對複數光場嚴格保持線性。因此經典神經網路映射到 ODNN 時，會清晰分成四個物理硬體層級——從<strong>零電子被動相位板</strong>，到<strong>平衡外差參考光</strong>、<strong>光電回授迴路</strong>，以及<strong>原位干涉量測</strong>。下表所有數據皆直接取自 <code>results/*.json</code> 實測紀錄，尚未驗證之項目亦明確標註。",
+      feas_verified: "已完成實驗原型", feas_untested: "紙上評估（未實測）",
+      feas_dt_mech: "光學實作機制", feas_dt_res: "實測數據與發現", feas_dt_hw: "所需額外硬體",
     }
   };
 
@@ -1401,9 +2037,51 @@ footer.colophon {
   $("btn-zh").addEventListener("click", () => applyLang("zh"));
 
   // =========================================================================
-  // B4: Projector Focus Mode & Keyboard Section Navigation
+  // Dual-Mode Switcher (Neurophysics Primitives <-> Classic Applications)
+  // & B4: Projector Focus Mode & Keyboard Section Navigation
   // =========================================================================
-  const SEC_IDS = ["sec-top", "sec-cable", "sec-wta", "sec-hopfield", "sec-bcm", "sec-ring"];
+  const SEC_IDS_BY_MODE = {
+    neuro: ["sec-top", "sec-cable", "sec-wta", "sec-hopfield", "sec-bcm", "sec-ring"],
+    apps:  ["sec-top", "sec-cls", "sec-pca", "sec-op", "sec-hs", "sec-feas"],
+  };
+  let activeMode = "neuro";
+
+  function setMode(nextMode, skipScroll) {
+    if (nextMode !== "neuro" && nextMode !== "apps") nextMode = "neuro";
+    activeMode = nextMode;
+    const isNeuro = activeMode === "neuro";
+    $("view-neuro").hidden = !isNeuro;
+    $("view-apps").hidden = isNeuro;
+    $("nav-neuro").hidden = !isNeuro;
+    $("nav-apps").hidden = isNeuro;
+    ["mode-neuro", "hero-mode-neuro"].forEach(id => $(id).setAttribute("aria-pressed", String(isNeuro)));
+    ["mode-apps", "hero-mode-apps"].forEach(id => $(id).setAttribute("aria-pressed", String(!isNeuro)));
+    renderActiveMode();
+    if (!skipScroll) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  ["mode-neuro", "hero-mode-neuro"].forEach(id => $(id).addEventListener("click", () => {
+    setMode("neuro");
+    try { history.replaceState(null, "", "#neuro"); } catch (_) {}
+  }));
+  ["mode-apps", "hero-mode-apps"].forEach(id => $(id).addEventListener("click", () => {
+    setMode("apps");
+    try { history.replaceState(null, "", "#apps"); } catch (_) {}
+  }));
+
+  function syncModeFromHash() {
+    const h = (location.hash || "").replace(/^#/, "");
+    if (!h) return;
+    if (h === "apps" || SEC_IDS_BY_MODE.apps.includes(h)) {
+      setMode("apps", true);
+      if (h !== "apps" && $(h)) setTimeout(() => $(h).scrollIntoView({ behavior: "smooth", block: "start" }), 40);
+    } else if (h === "neuro" || SEC_IDS_BY_MODE.neuro.includes(h)) {
+      setMode("neuro", true);
+      if (h !== "neuro" && $(h)) setTimeout(() => $(h).scrollIntoView({ behavior: "smooth", block: "start" }), 40);
+    }
+  }
+  window.addEventListener("hashchange", syncModeFromHash);
+
   function toggleProjector() {
     const on = document.body.classList.toggle("projector");
     $("btn-present").setAttribute("aria-pressed", String(on));
@@ -1411,8 +2089,9 @@ footer.colophon {
   $("btn-present").addEventListener("click", toggleProjector);
 
   function currentSectionIndex() {
+    const ids = SEC_IDS_BY_MODE[activeMode];
     let best = 0, bestDist = Infinity;
-    SEC_IDS.forEach((id, i) => {
+    ids.forEach((id, i) => {
       const el = $(id);
       if (!el) return;
       const d = Math.abs(el.getBoundingClientRect().top - 64);
@@ -1425,18 +2104,20 @@ footer.colophon {
     const tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "p" || e.key === "P") { toggleProjector(); return; }
+    if (e.key === "m" || e.key === "M") { setMode(activeMode === "neuro" ? "apps" : "neuro"); return; }
+    const ids = SEC_IDS_BY_MODE[activeMode];
     if (e.key >= "1" && e.key <= "5") {
-      const el = $(SEC_IDS[Number(e.key)]);
+      const el = $(ids[Number(e.key)]);
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
     if (e.key === "0") { $("sec-top").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (e.key === "ArrowRight") {
-      const idx = Math.min(SEC_IDS.length - 1, currentSectionIndex() + 1);
-      $(SEC_IDS[idx]).scrollIntoView({ behavior: "smooth", block: "start" });
+      const idx = Math.min(ids.length - 1, currentSectionIndex() + 1);
+      $(ids[idx]).scrollIntoView({ behavior: "smooth", block: "start" });
     } else if (e.key === "ArrowLeft") {
       const idx = Math.max(0, currentSectionIndex() - 1);
-      $(SEC_IDS[idx]).scrollIntoView({ behavior: "smooth", block: "start" });
+      $(ids[idx]).scrollIntoView({ behavior: "smooth", block: "start" });
     }
   });
 
@@ -1462,7 +2143,9 @@ footer.colophon {
 
   {
     const stops = [[18, 62, 118], [76, 138, 190], [247, 247, 244], [204, 88, 66], [122, 20, 28]];
-    $("cbar-signed").style.background = "linear-gradient(to right, " + stops.map(s => `rgb(${s.join(",")})`).join(", ") + ")";
+    const grad = "linear-gradient(to right, " + stops.map(s => `rgb(${s.join(",")})`).join(", ") + ")";
+    $("cbar-signed").style.background = grad;
+    if ($("cbar-op-signed")) $("cbar-op-signed").style.background = grad;
   }
 
   const offCanvas = document.createElement("canvas");
@@ -2884,6 +3567,650 @@ footer.colophon {
   }
 
   // =========================================================================
+  // MODE 2 — APPLICATION A: TRAFFIC-SIGN CLASSIFIER (d0)
+  // =========================================================================
+  const CLS = D.classify;
+  const clsLevels = splitMasks(CLS.phase, CLS.layers);
+  const clsSamples = S.b64bytes(CLS.samples);
+  const clsState = { cls: 3, rep: 0, noise: 0, occ: new Uint8Array(1024), seed: 1 };
+  const clsImage = i => Float64Array.from(clsSamples.subarray(i * 1024, (i + 1) * 1024), v => v / 255);
+  function makeThumbCanvas(img, n, map, lo, hi) {
+    const c = document.createElement("canvas");
+    c.width = c.height = n;
+    paint(c, img, n, map, lo, hi);
+    return c;
+  }
+  function makeGauss(len, seed) {
+    const r = mulberry32(seed), out = new Float64Array(len);
+    for (let i = 0; i < len; i++) {
+      out[i] = Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r());
+    }
+    return out;
+  }
+  function bindDragPaint(cv, gridN, fn) {
+    let down = false;
+    const at = e => {
+      const r = cv.getBoundingClientRect();
+      fn((e.clientX - r.left) / r.width * gridN, (e.clientY - r.top) / r.height * gridN);
+    };
+    cv.addEventListener("pointerdown", e => { down = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} at(e); e.preventDefault(); });
+    cv.addEventListener("pointermove", e => { if (down) at(e); });
+    ["pointerup", "pointercancel"].forEach(ev => cv.addEventListener(ev, () => { down = false; }));
+  }
+
+  function buildClassifier() {
+    const pk = $("cls-picker");
+    pk.innerHTML = "";
+    for (let c = 0; c < 10; c++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.id = "cls-pick-" + c;
+      b.appendChild(makeThumbCanvas(clsImage(c * 3), 32, MAP.gray, 0, 1));
+      b.addEventListener("click", () => {
+        clsState.rep = clsState.cls === c ? (clsState.rep + 1) % 3 : 0;
+        clsState.cls = c;
+        clsState.occ.fill(0);
+        clsState.seed++;
+        renderClassifier();
+      });
+      pk.appendChild(b);
+    }
+    const bars = $("cls-bars");
+    bars.innerHTML = "";
+    for (let c = 0; c < 10; c++) {
+      const row = document.createElement("div");
+      row.className = "bar-row cls-row";
+      row.innerHTML =
+        `<span class="bar-name" id="cls-bn-${c}"></span>` +
+        `<div class="bar-track"><div class="bar-fill" id="cls-bf-${c}"></div></div>` +
+        `<span class="bar-val" id="cls-bv-${c}">0%</span>`;
+      bars.appendChild(row);
+    }
+    $("cls-noise").addEventListener("input", () => {
+      clsState.noise = +$("cls-noise").value;
+      $("cls-noise-out").textContent = clsState.noise.toFixed(2);
+      renderClassifier();
+    });
+    $("cls-reset").addEventListener("click", () => { clsState.occ.fill(0); renderClassifier(); });
+    $("cls-mask-details").addEventListener("toggle", () => { if ($("cls-mask-details").open) renderClassifier(); });
+    bindDragPaint($("cv-cls-in"), 32, (x, y) => {
+      for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++) {
+        if ((i + 0.5 - x) ** 2 + (j + 0.5 - y) ** 2 < 9) clsState.occ[j * 32 + i] = 1;
+      }
+      renderClassifier();
+    });
+  }
+
+  function renderClassifier() {
+    const names = lang === "zh" ? CLS.classes_zh : CLS.classes;
+    const img = clsImage(clsState.cls * 3 + clsState.rep);
+    const nz = makeGauss(1024, clsState.seed);
+    for (let i = 0; i < 1024; i++) {
+      img[i] = clsState.occ[i] ? 0 : Math.min(1, Math.max(0, img[i] + clsState.noise * nz[i]));
+    }
+    const u = S.amplitudeField(img, 32, N), pIn = S.power(u);
+    const ph = maskPhases(clsLevels, 1);
+    const res = S.runStack(u, ph, kernel(), true);
+    const I = S.intensity(res.out);
+
+    paint($("cv-cls-in"), img, 32, MAP.gray, 0, 1);
+    res.planes.forEach((p, l) => paintIntensity($("cv-cls-p" + l), S.intensity(p)));
+    const ctx = paintIntensity($("cv-cls-out"), I);
+    const energies = CLS.boxes.map(([x0, y0, s], idx) => {
+      let sum = 0;
+      for (let yy = y0; yy < y0 + s; yy++) for (let xx = x0; xx < x0 + s; xx++) sum += I[yy * N + xx];
+      drawBox(ctx, $("cv-cls-out"), x0, y0, s, idx === clsState.cls ? "#80d4ff" : "rgba(255,255,255,0.7)", String(idx));
+      return sum;
+    });
+    const tot = energies.reduce((a, b) => a + b, 0) || 1;
+    let win = 0;
+    for (let c = 1; c < 10; c++) if (energies[c] > energies[win]) win = c;
+
+    for (let c = 0; c < 10; c++) {
+      const share = energies[c] / tot;
+      $("cls-pick-" + c).setAttribute("aria-pressed", String(c === clsState.cls));
+      $("cls-pick-" + c).title = names[c];
+      $("cls-bn-" + c).innerHTML = names[c] + (c === clsState.cls ? `<span class="truth-tag">${T("a_truth_tag")}</span>` : "");
+      $("cls-bf-" + c).style.width = (share * 100).toFixed(1) + "%";
+      $("cls-bf-" + c).style.background = c === win ? (win === clsState.cls ? "#246a59" : "#b53a2a") : "#9c9b93";
+      $("cls-bv-" + c).textContent = (share * 100).toFixed(0) + "%";
+    }
+    const ok = win === clsState.cls;
+    $("cls-sample-tag").textContent = `${T("a_sample")}${clsState.rep + 1}/3`;
+    $("cls-verdict").textContent = names[win];
+    $("cls-verdict").style.color = ok ? "#246a59" : "#b53a2a";
+    $("cls-truth").textContent = ok ? T("a_verdict_ok") : (T("a_verdict_bad") + names[clsState.cls]);
+    $("cls-eff").textContent = pIn > 1e-12 ? (tot / pIn * 100).toFixed(2) + "%" : "—";
+    if ($("cls-mask-details").open) {
+      ph.forEach((p, l) => paintPhase($("cv-cls-m" + l), p));
+    }
+  }
+
+  // =========================================================================
+  // MODE 2 — APPLICATION B: OPTICAL PCA AUTOENCODER (d2)
+  // =========================================================================
+  const PCA_D = D.pca;
+  const pcaEnc = splitMasks(PCA_D.enc, 2), pcaDec = splitMasks(PCA_D.dec, 2);
+  const pcaImgs = S.b64bytes(PCA_D.images), pcaRk = S.b64bytes(PCA_D.pca_k), pcaR2k = S.b64bytes(PCA_D.pca_2k);
+  const pcaState = { i: 0, open: new Uint8Array(16).fill(1) };
+  const pcaImage = (src, i) => Float64Array.from(src.subarray(i * 1024, (i + 1) * 1024), v => v / 255);
+
+  function buildPCA() {
+    const pk = $("pca-picker");
+    pk.innerHTML = "";
+    for (let i = 0; i < PCA_D.n_images; i++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.id = "pca-pick-" + i;
+      b.setAttribute("aria-label", "Image " + (i + 1));
+      b.appendChild(makeThumbCanvas(pcaImage(pcaImgs, i), 32, MAP.gray, 0, 1));
+      b.addEventListener("click", () => { pcaState.i = i; renderPCA(); });
+      pk.appendChild(b);
+    }
+    const grid = $("pca-code");
+    grid.innerHTML = "";
+    for (let j = 0; j < 16; j++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.id = "pca-ch-" + j;
+      b.setAttribute("aria-label", "Channel " + (j + 1));
+      b.addEventListener("click", () => { pcaState.open[j] ^= 1; renderPCA(); });
+      grid.appendChild(b);
+    }
+    $("pca-open").addEventListener("click", () => { pcaState.open.fill(1); renderPCA(); });
+    $("pca-mask-details").addEventListener("toggle", () => { if ($("pca-mask-details").open) renderPCA(); });
+  }
+
+  function renderPCA() {
+    const img = pcaImage(pcaImgs, pcaState.i);
+    const u = S.amplitudeField(img, 32, N), pIn = S.power(u), K0 = kernel();
+    const phE = maskPhases(pcaEnc, 1), phD = maskPhases(pcaDec, -1);
+    const bn = S.runStack(u, phE, K0, false);
+    const Ib = S.intensity(bn);
+    const [wx, wy, ws] = PCA_D.window;
+
+    paint($("cv-pca-in"), img, 32, MAP.gray, 0, 1);
+    const ctxBn = paintIntensity($("cv-pca-bn"), Ib);
+    drawBox(ctxBn, $("cv-pca-bn"), wx, wy, ws, "#80d4ff");
+
+    let wmax = 0;
+    for (let j = 0; j < 16; j++) wmax = Math.max(wmax, Ib[(wy + (j >> 2)) * N + wx + (j & 3)]);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const inside = x >= wx && x < wx + ws && y >= wy && y < wy + ws;
+      if (!inside || !pcaState.open[(y - wy) * 4 + (x - wx)]) {
+        bn.re[y * N + x] = 0;
+        bn.im[y * N + x] = 0;
+      }
+    }
+    let openCnt = 0;
+    for (let j = 0; j < 16; j++) {
+      const k = Math.round(Math.pow(Ib[(wy + (j >> 2)) * N + wx + (j & 3)] / (wmax || 1), 0.58) * 255) * 3;
+      const el = $("pca-ch-" + j);
+      el.style.background = `rgb(${MAP.inferno[k]},${MAP.inferno[k + 1]},${MAP.inferno[k + 2]})`;
+      el.setAttribute("aria-pressed", pcaState.open[j] ? "true" : "false");
+      if (pcaState.open[j]) openCnt++;
+    }
+
+    const y64 = S.homodyne(S.runStack(bn, phD, K0, false), PCA_D.theta, PCA_D.gain, false);
+    const rec = new Float64Array(1024);
+    let mse = 0;
+    for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+      const v = (y64[2 * y * N + 2 * x] + y64[2 * y * N + 2 * x + 1] +
+                 y64[(2 * y + 1) * N + 2 * x] + y64[(2 * y + 1) * N + 2 * x + 1]) / 4;
+      rec[y * 32 + x] = v;
+      mse += (v - img[y * 32 + x]) ** 2 / 1024;
+    }
+
+    paint($("cv-pca-out"), rec, 32, MAP.gray, 0, 1);
+    paint($("cv-pca-k"), pcaImage(pcaRk, pcaState.i), 32, MAP.gray, 0, 1);
+    paint($("cv-pca-2k"), pcaImage(pcaR2k, pcaState.i), 32, MAP.gray, 0, 1);
+
+    const mseK = PCA_D.pca_k_mse[pcaState.i], mse2K = PCA_D.pca_2k_mse[pcaState.i];
+    $("pca-tag-opt").textContent = "MSE " + mse.toFixed(4);
+    $("pca-tag-k").textContent = "MSE " + mseK.toFixed(4);
+    $("pca-tag-2k").textContent = "MSE " + mse2K.toFixed(4);
+    $("pca-mse").textContent = mse.toFixed(4);
+    $("pca-mse-k").textContent = mseK.toFixed(4);
+    $("pca-mse-2k").textContent = mse2K.toFixed(4);
+    $("pca-tx").textContent = pIn > 1e-12 ? (S.power(bn) / pIn * 100).toFixed(2) + "%" : "—";
+    $("pca-open-cnt").textContent = `${openCnt} / 16`;
+    for (let i = 0; i < PCA_D.n_images; i++) $("pca-pick-" + i).setAttribute("aria-pressed", String(i === pcaState.i));
+    if ($("pca-mask-details").open) {
+      paintPhase($("cv-pca-e0"), phE[0]);
+      paintPhase($("cv-pca-e1"), phE[1]);
+      paintPhase($("cv-pca-d0"), phD[0]);
+      paintPhase($("cv-pca-d1"), phD[1]);
+    }
+  }
+
+  // =========================================================================
+  // MODE 2 — APPLICATION C: 14-TEMPLATE × 4-MODEL PDE OPERATOR (d5)
+  // =========================================================================
+  const OP = D.operator;
+  const OP_COLORS = { ritz_broad: "#246a59", data_broad: "#1e4d7b", physics: "#9c6216", data: "#b53a2a" };
+  const opRaw = S.b64bytes(OP.inputs);
+  const opI16 = new Int16Array(opRaw.buffer, opRaw.byteOffset, opRaw.length / 2);
+  const opLevels = {};
+  OP.order.forEach(k => { opLevels[k] = splitMasks(OP.models[k].phase, OP.models[k].layers); });
+  const OP_INPUT_LABELS = {
+    "test GRF 0": { en: "Smooth 0", zh: "平滑場 0" },
+    "test GRF 1": { en: "Smooth 1", zh: "平滑場 1" },
+    "test GRF 2": { en: "Smooth 2", zh: "平滑場 2" },
+    "test GRF 3": { en: "Smooth 3", zh: "平滑場 3" },
+    "test GRF 4": { en: "Smooth 4", zh: "平滑場 4" },
+    "test GRF 5": { en: "Smooth 5", zh: "平滑場 5" },
+    "test GRF 6": { en: "Smooth 6", zh: "平滑場 6" },
+    "test GRF 7": { en: "Smooth 7", zh: "平滑場 7" },
+    "point source": { en: "Point Source (δ)", zh: "點熱源 (δ)" },
+    "traffic sign": { en: "Traffic Sign (OOD)", zh: "交通號誌 (OOD)" },
+    "rough GRF 0": { en: "Rough GRF 0", zh: "粗糙場 0" },
+    "rough GRF 1": { en: "Rough GRF 1", zh: "粗糙場 1" },
+    "rough GRF kc=2.4": { en: "Rough kc=2.4", zh: "高頻 kc=2.4" },
+    "near-white GRF": { en: "Near-White", zh: "近白雜訊" },
+  };
+  const opState = { model: "ritz_broad", input: 9, brush: 1, size: 1, f: new Float64Array(NN) };
+
+  function loadOpInput(idx) {
+    opState.input = idx;
+    const sc = OP.scales[idx];
+    for (let j = 0; j < NN; j++) {
+      opState.f[j] = Math.fround(Math.fround(opI16[idx * NN + j] / 32767) * Math.fround(sc));
+    }
+  }
+
+  function buildOperatorControls() {
+    const mWrap = $("op-models");
+    mWrap.innerHTML = "";
+    OP.order.forEach(key => {
+      const m = OP.models[key];
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = lang === "zh" ? m.zh : m.en;
+      b.setAttribute("aria-pressed", String(key === opState.model));
+      b.addEventListener("click", () => {
+        opState.model = key;
+        [...mWrap.children].forEach((ch, idx) => ch.setAttribute("aria-pressed", String(OP.order[idx] === key)));
+        renderOperator();
+      });
+      mWrap.appendChild(b);
+    });
+    const iWrap = $("op-inputs");
+    iWrap.innerHTML = "";
+    OP.input_names.forEach((rawName, idx) => {
+      const lb = OP_INPUT_LABELS[rawName];
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = lb ? (lang === "zh" ? lb.zh : lb.en) : rawName;
+      b.setAttribute("aria-pressed", String(idx === opState.input));
+      b.addEventListener("click", () => {
+        loadOpInput(idx);
+        updateSegButtons("op-inputs", idx);
+        renderOperator();
+      });
+      iWrap.appendChild(b);
+    });
+    $("op-size-out").textContent = opState.size ? `${opState.size} px` : T("op_single_pt");
+  }
+
+  $("op-pos").addEventListener("click", () => {
+    opState.brush = 1;
+    $("op-pos").setAttribute("aria-pressed", "true");
+    $("op-neg").setAttribute("aria-pressed", "false");
+  });
+  $("op-neg").addEventListener("click", () => {
+    opState.brush = -1;
+    $("op-pos").setAttribute("aria-pressed", "false");
+    $("op-neg").setAttribute("aria-pressed", "true");
+  });
+  $("op-size").addEventListener("input", () => {
+    opState.size = +$("op-size").value;
+    $("op-size-out").textContent = opState.size ? `${opState.size} px` : T("op_single_pt");
+  });
+  $("op-clear").addEventListener("click", () => {
+    opState.f.fill(0);
+    opState.input = -1;
+    updateSegButtons("op-inputs", -1);
+    renderOperator();
+  });
+  bindDragPaint($("cv-op-f"), N, (x, y) => {
+    const px = Math.min(N - 1, Math.max(0, Math.floor(x)));
+    const py = Math.min(N - 1, Math.max(0, Math.floor(y)));
+    if (!opState.size) {
+      opState.f[py * N + px] = 3 * opState.brush;
+    } else {
+      const r2 = (opState.size + 0.5) ** 2;
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+        if ((i + 0.5 - x) ** 2 + (j + 0.5 - y) ** 2 < r2) opState.f[j * N + i] = 3 * opState.brush;
+      }
+    }
+    opState.input = -1;
+    updateSegButtons("op-inputs", -1);
+    renderOperator();
+  });
+
+  function renderOperator() {
+    const f = opState.f, mod = OP.models[opState.model];
+    const uIn = S.field(N); uIn.re.set(f);
+    const uOut = S.runStack(uIn, maskPhases(opLevels[opState.model], 1), kernel(), false);
+    const y = S.homodyne(uOut, mod.theta, mod.gain, true);
+    const uExact = S.solveScreenedPoisson(f, N, OP.kappa);
+    const err = new Float64Array(NN);
+    for (let i = 0; i < NN; i++) err[i] = y[i] - uExact[i];
+
+    const fMax = maxAbs(f) || 1;
+    const uMax = Math.max(maxAbs(uExact), maxAbs(y) * 0.5, 1e-6);
+    paint($("cv-op-f"), f, N, MAP.signed, -fMax, fMax);
+    paint($("cv-op-u"), uExact, N, MAP.signed, -uMax, uMax);
+    paint($("cv-op-y"), y, N, MAP.signed, -uMax, uMax);
+    paint($("cv-op-e"), err, N, MAP.signed, -uMax, uMax);
+
+    const pIn = S.power(uIn);
+    if (pIn > 1e-12) {
+      const relFull = S.relL2(y, uExact);
+      let numC = 0, denC = 0;
+      for (let yy = 16; yy < 48; yy++) for (let xx = 16; xx < 48; xx++) {
+        const i = yy * N + xx;
+        numC += (y[i] - uExact[i]) ** 2;
+        denC += uExact[i] ** 2;
+      }
+      $("op-err-full").textContent = (relFull * 100).toFixed(1) + "%";
+      $("op-err-full").style.color = relFull < 0.2 ? "#246a59" : "#b53a2a";
+      $("op-err-cen").textContent = (Math.sqrt(numC / (denC || 1)) * 100).toFixed(1) + "%";
+      $("op-eff").textContent = (S.power(uOut) / pIn * 100).toFixed(1) + "%";
+    } else {
+      $("op-err-full").textContent = $("op-err-cen").textContent = $("op-eff").textContent = "—";
+      $("op-err-full").style.color = "";
+    }
+    $("op-mode-tag").textContent = mod.label_free ? T("op_label_free") : T("op_supervised");
+    renderOperatorCharts();
+  }
+
+  function renderOperatorCharts() {
+    const svg = $("svg-op-tf");
+    svg.innerHTML = "";
+    const W = 420, H = 205, ml = 42, mr = 14, mt = 10, mb = 32;
+    const pw = W - ml - mr, ph = H - mt - mb;
+    const xOf = k => ml + (k / Math.PI) * pw;
+    const yOf = v => mt + (1 - Math.max(-0.05, Math.min(1.25, v)) / 1.25) * ph;
+
+    [0, 0.25, 0.5, 0.75, 1.0].forEach(v => {
+      svg.appendChild(svgEl("line", { class: "grid", x1: ml, x2: W - mr, y1: yOf(v), y2: yOf(v) }));
+      svg.appendChild(svgEl("text", { class: "tick-text", x: ml - 6, y: yOf(v) + 3.5, "text-anchor": "end" }, v.toFixed(2)));
+    });
+    [0, 1, 2, 3].forEach(k => {
+      svg.appendChild(svgEl("line", { class: "grid", x1: xOf(k), x2: xOf(k), y1: mt, y2: mt + ph }));
+      svg.appendChild(svgEl("text", { class: "tick-text", x: xOf(k), y: mt + ph + 14, "text-anchor": "middle" }, k));
+    });
+    svg.appendChild(svgEl("path", { class: "axis", d: `M${ml},${mt} V${mt + ph} H${W - mr}` }));
+    svg.appendChild(svgEl("text", { class: "ax-label", x: ml + pw / 2, y: H - 4, "text-anchor": "middle" }, T("ax_k")));
+
+    const imp = S.field(N);
+    imp.re[(N / 2) * N + (N / 2)] = 1;
+    OP.order.forEach(key => {
+      const m = OP.models[key];
+      const yImp = S.homodyne(S.runStack(imp, maskPhases(opLevels[key], 1), kernel(), false), m.theta, m.gain, true);
+      const prof = S.transferProfile(yImp, N, 24);
+      const d = prof.map(([k, v], i) => `${i === 0 ? "M" : "L"}${xOf(k).toFixed(1)},${yOf(Math.abs(v)).toFixed(1)}`).join(" ");
+      const active = key === opState.model;
+      svg.appendChild(svgEl("path", { d, fill: "none", stroke: OP_COLORS[key], "stroke-width": active ? 2.4 : 1.2, opacity: active ? 1 : 0.45 }));
+    });
+    const exactPts = [];
+    for (let i = 0; i <= 60; i++) {
+      const k = (i / 60) * Math.PI;
+      exactPts.push(`${i === 0 ? "M" : "L"}${xOf(k).toFixed(1)},${yOf(1 / (1 + OP.kappa * k * k)).toFixed(1)}`);
+    }
+    svg.appendChild(svgEl("path", { d: exactPts.join(" "), fill: "none", stroke: "#1a1a1a", "stroke-width": 1.6, "stroke-dasharray": "4 3" }));
+
+    $("op-tf-legend").innerHTML =
+      `<span><i class="swatch" style="background:#1a1a1a;border-top:1.5px dashed #1a1a1a;height:0"></i>${T("exact_target")}</span>` +
+      `<span><i class="swatch" style="background:${OP_COLORS.ritz_broad}"></i>${T("leg_ritz")}</span>` +
+      `<span><i class="swatch" style="background:${OP_COLORS.data_broad}"></i>${T("leg_broad")}</span>` +
+      `<span><i class="swatch" style="background:${OP_COLORS.physics}"></i>${T("leg_residual")}</span>` +
+      `<span><i class="swatch" style="background:${OP_COLORS.data}"></i>${T("leg_narrow")}</span>`;
+
+    const svg2 = $("svg-op-kc");
+    svg2.innerHTML = "";
+    const kcs = OP.kc_sweep;
+    const lxMin = Math.log10(kcs[0]), lxMax = Math.log10(kcs[kcs.length - 1]);
+    const xKc = kc => ml + ((Math.log10(kc) - lxMin) / (lxMax - lxMin)) * pw;
+    const yErr = e => mt + (1 - Math.min(1.2, e) / 1.2) * ph;
+
+    [0, 0.25, 0.5, 0.75, 1.0].forEach(v => {
+      svg2.appendChild(svgEl("line", { class: "grid", x1: ml, x2: W - mr, y1: yErr(v), y2: yErr(v) }));
+      svg2.appendChild(svgEl("text", { class: "tick-text", x: ml - 6, y: yErr(v) + 3.5, "text-anchor": "end" }, Math.round(v * 100) + "%"));
+    });
+    kcs.forEach(kc => {
+      svg2.appendChild(svgEl("line", { class: "grid", x1: xKc(kc), x2: xKc(kc), y1: mt, y2: mt + ph }));
+      svg2.appendChild(svgEl("text", { class: "tick-text", x: xKc(kc), y: mt + ph + 14, "text-anchor": "middle" }, kc));
+    });
+    svg2.appendChild(svgEl("path", { class: "axis", d: `M${ml},${mt} V${mt + ph} H${W - mr}` }));
+    svg2.appendChild(svgEl("text", { class: "ax-label", x: ml + pw / 2, y: H - 4, "text-anchor": "middle" }, T("ax_kc")));
+
+    OP.order.forEach(key => {
+      const vals = OP.err_vs_kc[key], active = key === opState.model;
+      const d = vals.map((e, i) => `${i === 0 ? "M" : "L"}${xKc(kcs[i]).toFixed(1)},${yErr(e).toFixed(1)}`).join(" ");
+      svg2.appendChild(svgEl("path", { d, fill: "none", stroke: OP_COLORS[key], "stroke-width": active ? 2.4 : 1.2, opacity: active ? 1 : 0.45 }));
+      vals.forEach((e, i) => svg2.appendChild(svgEl("circle", { cx: xKc(kcs[i]).toFixed(1), cy: yErr(e).toFixed(1), r: active ? 3.2 : 2.1, fill: OP_COLORS[key], opacity: active ? 1 : 0.45 })));
+    });
+    $("op-kc-legend").innerHTML =
+      `<span><i class="swatch" style="background:${OP_COLORS.ritz_broad}"></i>${T("leg_ritz")}</span>` +
+      `<span><i class="swatch" style="background:${OP_COLORS.data_broad}"></i>${T("leg_broad")}</span>` +
+      `<span><i class="swatch" style="background:${OP_COLORS.physics}"></i>${T("leg_residual")}</span>` +
+      `<span><i class="swatch" style="background:${OP_COLORS.data}"></i>${T("leg_narrow")}</span>`;
+  }
+
+  // =========================================================================
+  // MODE 2 — APPLICATION D: HOPFIELD ON 6 TRAFFIC SIGNS (d3)
+  // =========================================================================
+  const HS = D.hopfield_signs;
+  const HSM = HS.m, HSN = HSM * HSM;
+  const hsRawPats = S.b64bytes(HS.patterns);
+  const hsPatsI8 = new Int8Array(hsRawPats.buffer, hsRawPats.byteOffset, hsRawPats.length);
+  const hsPats = Array.from({ length: HS.p }, (_, p) => Float64Array.from(hsPatsI8.subarray(p * HSN, (p + 1) * HSN)));
+  const hsW = b64f32(HS.w_pinv);
+  const hsLevels = splitMasks(HS.phase, HS.layers);
+  const hsState = { patIdx: 0, flipPct: 20, seed: 11, s0: new Float64Array(HSN) };
+
+  function resampleHopfieldSigns() {
+    hsState.s0.set(hsPats[hsState.patIdx]);
+    const kFlip = Math.round((hsState.flipPct / 100) * HSN);
+    const rng = mulberry32(hsState.seed + hsState.patIdx * 29 + hsState.flipPct * 13);
+    const idx = Array.from({ length: HSN }, (_, i) => i);
+    for (let i = HSN - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = idx[i]; idx[i] = idx[j]; idx[j] = tmp;
+    }
+    for (let i = 0; i < kFlip; i++) hsState.s0[idx[i]] *= -1;
+  }
+
+  function buildHopfieldSignsControls() {
+    const wrap = $("hs-patterns");
+    wrap.innerHTML = "";
+    const names = lang === "zh" ? HS.classes_zh : HS.classes;
+    names.forEach((nm, idx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = nm;
+      b.setAttribute("aria-pressed", String(idx === hsState.patIdx));
+      b.addEventListener("click", () => {
+        hsState.patIdx = idx;
+        updateSegButtons("hs-patterns", idx);
+        resampleHopfieldSigns();
+        renderHopfieldSigns();
+      });
+      wrap.appendChild(b);
+    });
+  }
+
+  $("hs-flip").addEventListener("input", () => {
+    hsState.flipPct = +$("hs-flip").value;
+    $("hs-flip-out").textContent = hsState.flipPct + "%";
+    resampleHopfieldSigns();
+    renderHopfieldSigns();
+  });
+  $("hs-reroll").addEventListener("click", () => { hsState.seed += 17; resampleHopfieldSigns(); renderHopfieldSigns(); });
+  $("hs-occlude").addEventListener("click", () => {
+    hsState.s0.set(hsPats[hsState.patIdx]);
+    for (let y = HSM / 2; y < HSM; y++) for (let x = 0; x < HSM; x++) hsState.s0[y * HSM + x] = -1;
+    renderHopfieldSigns();
+  });
+  $("cv-hs-s0").addEventListener("click", e => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = Math.min(HSM - 1, Math.max(0, Math.floor((e.clientX - r.left) / r.width * HSM)));
+    const y = Math.min(HSM - 1, Math.max(0, Math.floor((e.clientY - r.top) / r.height * HSM)));
+    hsState.s0[y * HSM + x] *= -1;
+    renderHopfieldSigns();
+  });
+
+  function hsEnergy(s) {
+    let e = 0;
+    for (let i = 0; i < HSN; i++) {
+      let row = 0;
+      const off = i * HSN;
+      for (let j = 0; j < HSN; j++) row += hsW[off + j] * s[j];
+      e += s[i] * row;
+    }
+    return -0.5 * e;
+  }
+
+  function renderHopfieldSigns() {
+    const gt = hsPats[hsState.patIdx];
+    const ph = maskPhases(hsLevels, 1);
+    const blk = N / HSM;
+    const states = [Float64Array.from(hsState.s0)];
+    let cur = Float64Array.from(hsState.s0);
+    for (let t = 0; t < 6; t++) {
+      const hMap = S.homodyne(S.runStack(S.amplitudeField(cur, HSM, N), ph, kernel(), false), HS.theta, 1, false);
+      const nxt = new Float64Array(HSN);
+      for (let by = 0; by < HSM; by++) for (let bx = 0; bx < HSM; bx++) {
+        let sum = 0;
+        for (let dy = 0; dy < blk; dy++) for (let dx = 0; dx < blk; dx++) sum += hMap[(by * blk + dy) * N + bx * blk + dx];
+        nxt[by * HSM + bx] = sum >= 0 ? 1 : -1;
+      }
+      cur = nxt;
+      states.push(cur);
+    }
+    const ov = s => { let d = 0; for (let i = 0; i < HSN; i++) d += s[i] * gt[i]; return d / HSN; };
+    paint($("cv-hs-gt"), gt, HSM, MAP.spin, -1, 1);
+    [["cv-hs-s0", "hs-m0", 0], ["cv-hs-s1", "hs-m1", 1], ["cv-hs-s2", "hs-m2", 2],
+     ["cv-hs-s3", "hs-m3", 3], ["cv-hs-sf", "hs-mf", 6]].forEach(([cvId, mId, t]) => {
+      paint($(cvId), states[t], HSM, MAP.spin, -1, 1);
+      $(mId).textContent = "m = " + ov(states[t]).toFixed(2);
+    });
+    const mF = ov(states[6]);
+    $("hs-e0").textContent = hsEnergy(states[0]).toFixed(2);
+    $("hs-ef").textContent = hsEnergy(states[6]).toFixed(2);
+    const vEl = $("hs-verdict");
+    if (mF > 0.999) { vEl.textContent = T("att_exact"); vEl.style.color = "#246a59"; }
+    else if (mF < -0.999) { vEl.textContent = T("att_flip"); vEl.style.color = "#9c6216"; }
+    else { vEl.textContent = T("att_wrong"); vEl.style.color = "#b53a2a"; }
+  }
+
+  // =========================================================================
+  // MODE 2 — APPLICATION E: SIX-ALGORITHM FEASIBILITY & HARDWARE MATRIX
+  // =========================================================================
+  const FEAS_ROWS = [
+    {
+      rank: "0", verified: true,
+      name: { en: "Traffic-Sign Classifier (Baseline · d0)", zh: "交通號誌分類器（基準 · d0）" },
+      tier: { en: "Passive Optics + |u|²", zh: "純被動光學 + 光強 |u|²" },
+      mech: { en: "3 phase masks (12,288 phase neurons) + 10 square 6×6 intensity detector boxes; zero reference beam.",
+              zh: "3 片純相位繞射板（12,288 相位神經元）＋ 10 個 6×6 光強偵測區，全程零參考光與零電子矩陣運算。" },
+      res:  { en: "100.0% test accuracy (float32 & 8-bit SLM) on 1,000 procedural synthetic signs; 1.01% detector efficiency. Real street photos (GTSRB) untested.",
+              zh: "1,000 張程式合成號誌測試準確率 100.0%（float32 與 8-bit SLM 皆同）；偵測區光效率 1.01%。真實街拍 GTSRB 尚未測試。" },
+      hw:   { en: "None beyond passive phase masks and camera.", zh: "無（僅需被動相位板與相機感測器）。" },
+    },
+    {
+      rank: "1", verified: true,
+      name: { en: "Optical PCA Autoencoder (d2)", zh: "光學 PCA 編碼解碼器（d2）" },
+      tier: { en: "Balanced Homodyne", zh: "需平衡外差參考光" },
+      mech: { en: "2 encoder masks → opaque screen with 4×4 pinhole bottleneck (16 complex = 32 real DOF) → 2 decoder masks → balanced homodyne readout.",
+              zh: "2 片編碼板 → 中央 4×4 針孔開孔（16 複數＝32 實數自由度）→ 2 片解碼板 → 平衡外差讀出。" },
+      res:  { en: "Test MSE 0.01908 (8-bit: 0.01909), beating PCA-16 (0.02022) and trailing PCA-32 (0.01214). Linear probe proves the optical encoder captures 96.3% of PCA-32 variance; 1.59% optical efficiency.",
+              zh: "測試 MSE 0.01908（8-bit 為 0.01909），優於 PCA-16（0.02022）並逼近 PCA-32（0.01214）。線性探針證明編碼器已保留 96.3% PCA-32 變異量，精準度瓶頸在於解碼器；穿透效率 1.59%。" },
+      hw:   { en: "Phase-locked balanced homodyne reference beam.", zh: "鎖相平衡外差參考光路。" },
+    },
+    {
+      rank: "2", verified: true,
+      name: { en: "Linear & Nonlinear PDE Neural Operators (d5 / d5b)", zh: "線性與非線性 PDE 神經算子（d5 / d5b）" },
+      tier: { en: "Homodyne (+ NL Relay)", zh: "外差讀出（非線性需中繼）" },
+      mech: { en: "4f lens–Fourier-filter–lens relay for linear screened Poisson; 2-stage stack with passive Kerr attenuation or optoelectronic tanh for cubic nonlinear PDE.",
+              zh: "線性屏蔽泊松採用 4f 透鏡–傅立葉濾波–透鏡系統；非線性三次項 PDE 採用雙級繞射搭配全光 Kerr 或光電 tanh 中繼層。" },
+      res:  { en: "Linear PDE with 96×96 oversized masks: 4.9% broadband error (5.3% label-free Deep-Ritz, 97.2% eff.). Nonlinear cubic PDE: Linear ODNN 32.8% → Kerr 24.8% → Hybrid OE 15.6% (17.6% Ritz) vs. digital FNO-2D 3.9%.",
+              zh: "線性 PDE 擴大相位板至 96×96 後寬頻誤差降至 4.9%（無標籤 Ritz 5.3%，光效率 97.2%）。非線性三次項 PDE：線性 ODNN 32.8% → 全光 Kerr 24.8% → 混合光電 15.6%（Ritz 17.6%），對照數位 FNO-2D 為 3.9%。" },
+      hw:   { en: "Balanced homodyne (+ nonlinear Kerr medium or optoelectronic relay for nonlinear PDEs).", zh: "平衡外差參考光（非線性 PDE 需 Kerr 介質或光電中繼層）。" },
+    },
+    {
+      rank: "3", verified: false,
+      name: { en: "ICA Blind Source Separation", zh: "ICA 盲訊號分離" },
+      tier: { en: "Balanced Homodyne · Untested", zh: "平衡外差 · 尚未實測" },
+      mech: { en: "Identical single-pass linear optical demixing path as PCA; non-Gaussianity (kurtosis / negentropy) loss optimized offline in software.",
+              zh: "推論端與 PCA 相同，為單次線性光學解混矩陣；高階統計量（峰度／負熵）訓練目標於電腦端離線計算。" },
+      res:  { en: "Untested (paper analysis only). Linear demixing maps cleanly to homodyne ODNNs, while fourth-order statistics require electronic offline optimization.",
+              zh: "僅完成紙上可行性評估，尚未撰寫程式原型。線性解混本身高度適合光學實現，但四階統計量無法在被動光學中即時評估。" },
+      hw:   { en: "Balanced homodyne reference beam (offline digital training).", zh: "平衡外差參考光（搭配離線數位訓練）。" },
+    },
+    {
+      rank: "4", verified: true,
+      name: { en: "Winner-Takes-All Lateral Inhibition (d4)", zh: "贏家通吃側向抑制網路（d4）" },
+      tier: { en: "Optoelectronic Feedback", zh: "需外差＋光電回授迴路" },
+      mech: { en: "3 masks synthesize lateral inhibition W = I − (0.85/10)·11ᵀ; homodyne readout + rectified square-law normalization loops back to SLM.",
+              zh: "3 片相位板合成側向抑制矩陣 W = I − (0.85/10)·11ᵀ，經平衡外差讀出與整流平方正規化後回寫至輸入面。" },
+      res:  { en: "Matrix fidelity 0.99992 (9.1% det. eff.). At 5% margin: 100% accuracy in 3.24 iters (vs. 6.0 uninhibited). Intensity-only |u|² fails (36–46% acc) due to sign folding.",
+              zh: "矩陣合成保真度 0.99992（偵測效率 9.1%）。5% 差距下 100% 勝出且僅需 3.24 次迭代（無抑制需 6.0 次）；純光強讀出因負值折疊而失敗（準確率僅 36–46%）。" },
+      hw:   { en: "Balanced homodyne + optoelectronic feedback loop.", zh: "平衡外差參考光＋光電回授迴路。" },
+    },
+    {
+      rank: "5", verified: true,
+      name: { en: "Hopfield & Ring Attractor Memories (d3 / neuro_hopfield / neuro_ring)", zh: "Hopfield 離散與 Ring 連續吸引子記憶（d3 / neuro_ring）" },
+      tier: { en: "Optoelectronic Feedback", zh: "需外差＋光電回授迴路" },
+      mech: { en: "3 masks synthesize pseudo-inverse spin couplings (64–256 neurons) or 16-neuron circulant Mexican-hat ring; homodyne + sign()/divisive-norm feedback.",
+              zh: "3 片相位板合成偽逆自旋權重（64–256 神經元）或 16 神經元循環墨西哥帽環形算子，搭配外差讀出與符號／歸一化回授。" },
+      res:  { en: "Hopfield m=8 matches digital exactly (0.9999 fid., 99.0% recall at P=4, 20% flips); m=16 saturates at 0.55 fid. yet retains 86.7% recall. Ring attractor achieves 0.99996 fid. & 0.63° drift (21.7° pinning at 2-bit).",
+              zh: "Hopfield m=8 保真度 0.9999 與數位完全吻合（P=4、20% 翻轉達 99.0% 回想）；m=16 受參數上限飽和於 0.55 保真度仍維持 86.7% 回想。環形吸引子保真度 0.99996、漂移僅 0.63°（2-bit 釘扎至 21.7°）。" },
+      hw:   { en: "Balanced homodyne + optoelectronic feedback loop.", zh: "平衡外差參考光＋光電回授迴路。" },
+    },
+    {
+      rank: "6", verified: true,
+      name: { en: "In-Situ Optical BCM Plasticity (d1 / neuro_bcm_v1)", zh: "原位光學 BCM 突觸可塑性（d1 / neuro_bcm_v1）" },
+      tier: { en: "In-Situ Interferometry + SLM", zh: "需原位干涉量測＋可重寫 SLM" },
+      mech: { en: "Backward phase-conjugate teaching wave exploits reciprocity (Pᵀ = P) to compute exact local pixel gradients e = −2 Im(t·a·q) with zero digital backpropagation.",
+              zh: "利用角譜傳播互易性（Pᵀ = P），由偵測面反向注入相位共軛教導光束，在每片相位板像素直接干涉取得精確局部梯度 e = −2 Im(t·a·q)，零數位反向傳播。" },
+      res:  { en: "Optical adjoint matches autograd to 2.4×10⁻⁷. Unsupervised 4-class signs: 90.0% 5-seed mean (up to 100%, survives 8-bit SLM & 50% gradient noise). V1 Gabors: 100% acc, selectivity 0.995.",
+              zh: "光學伴隨梯度與自動微分吻合至 2.4×10⁻⁷。無監督四類號誌 5 種子平均 90.0%（最高 100%，耐受 8-bit 量化與 50% 梯度雜訊）；V1 Gabor 光柵達 100% 準確率、選擇性 0.995。" },
+      hw:   { en: "Layer-wise interferometric field sensing + rewritable SLMs (highest hardware complexity).", zh: "逐層光場干涉量測＋可即時重寫 SLM（硬體實作門檻最高）。" },
+    },
+    {
+      rank: "—", verified: true,
+      name: { en: "NVIDIA PhysicsNeMo / Digital FNO-2D Bridge", zh: "NVIDIA PhysicsNeMo / 數位 FNO-2D 介面橋接" },
+      tier: { en: "Software Bridge · GPU Optional", zh: "軟體介面整合（本機 CPU 墊片）" },
+      mech: { en: "PhysicsNeMoDiffractiveOperator wraps oversized-mask ODNNs in a (B, 1, H, W) PhysicsNeMo Module interface alongside a PyTorch FNO2d baseline.",
+              zh: "於 odnn/physicsnemo_bridge.py 封裝 (B, 1, H, W) 規格的大孔徑 ODNN 模組與 PyTorch FNO-2D 對照基準。" },
+      res:  { en: "Verified via nn.Module shim on Apple Silicon CPU (96×96 linear PDE 4.9%; digital FNO-2D 3.9% on nonlinear cubic PDE). Live CUDA physicsnemo install untested on this macOS machine.",
+              zh: "於 Apple Silicon CPU 上透過相容 nn.Module 墊片完成全部 96×96 算子與數位 FNO-2D（263k 參數，非線性 PDE 誤差 3.9%）對照；實體 CUDA 環境安裝尚未測試。" },
+      hw:   { en: "None (CUDA GPU optional for live PhysicsNeMo runtime).", zh: "無額外光學硬體（CUDA GPU 可無縫啟用 PhysicsNeMo）。" },
+    },
+  ];
+
+  function renderFeasibility() {
+    const el = $("feas-list");
+    el.innerHTML = FEAS_ROWS.map(r => `
+      <article class="feas-item">
+        <span class="feas-rank">${r.rank}</span>
+        <div class="feas-head">
+          <h3>${r.name[lang]}</h3>
+          <span class="pill ${r.verified ? "verified" : "untested"}">${r.verified ? T("feas_verified") : T("feas_untested")}</span>
+          <span class="pill hw">${r.tier[lang]}</span>
+        </div>
+        <dl class="feas-dl">
+          <dt>${T("feas_dt_mech")}</dt><dd>${r.mech[lang]}</dd>
+          <dt>${T("feas_dt_res")}</dt><dd>${r.res[lang]}</dd>
+          <dt>${T("feas_dt_hw")}</dt><dd>${r.hw[lang]}</dd>
+        </dl>
+      </article>`).join("");
+  }
+
+  // =========================================================================
   // Lifecycle
   // =========================================================================
   function rebuildControlLabels() {
@@ -2892,21 +4219,41 @@ footer.colophon {
     buildHopfieldControls();
     buildBcmControls();
     buildRingControls();
+    buildOperatorControls();
+    buildHopfieldSignsControls();
+    renderFeasibility();
+  }
+
+  function renderActiveMode() {
+    if (activeMode === "neuro") {
+      renderCable();
+      renderWta();
+      renderHopfield();
+      renderBcm();
+      renderRing();
+    } else {
+      renderClassifier();
+      renderPCA();
+      renderOperator();
+      renderHopfieldSigns();
+      renderFeasibility();
+    }
   }
 
   function renderAll() {
-    renderCable();
-    renderWta();
-    renderHopfield();
-    renderBcm();
-    renderRing();
+    renderActiveMode();
   }
 
   buildWtaBars();
   buildBcmBars();
+  buildClassifier();
+  buildPCA();
   resampleHopfield();
+  resampleHopfieldSigns();
+  loadOpInput(9);
   syncHwUI();
   loadCablePreset(0);
+  syncModeFromHash();
   applyLang(lang);
 })();
 </script>

@@ -1,9 +1,14 @@
 /* Checks the JavaScript optical simulator against PyTorch reference outputs (demo/parity.json)
- * across all four Neurophysics primitives:
+ * across all 9 optical models (5 Neurophysics primitives + 4 restored application benchmarks):
  *   1. Neural Cable Equation (4f optical operator)
  *   2. Lateral Inhibition & Winner-Takes-All
- *   3. Optical Hopfield Associative Memory (L=3 and L=1)
- *   4. V1 Orientation Selectivity via Optical BCM (converged & collapsed)
+ *   3. Optical Hopfield Associative Memory — geometric attractors (L=3 and L=1)
+ *   4. V1 Orientation Selectivity via Optical BCM (converged, collapsed, opticalAdjoint)
+ *   5. Continuous Ring Attractor
+ *   6. 10-Class Traffic-Sign Classifier (d0)
+ *   7. Optical PCA Autoencoder (d2)
+ *   8. Multi-Template PDE Neural Operator — 14 inputs × 4 models (d5)
+ *   9. Optical Hopfield Associative Memory — 6 traffic signs (d3)
  *
  * Run: node demo/parity_test.js
  */
@@ -155,6 +160,78 @@ if (D.ring && P.ring_step1_field) {
     track(sum / (s * s), P.ring_step1_field[k]);
   });
   console.log(`ring: ${R.k} head-direction neurons checked, worst rel. dev ${worst.toExponential(2)}`);
+}
+
+// 6. Traffic-Sign Classifier (d0)
+if (D.classify && P.classify_energy) {
+  const C = D.classify, ph = levels(C.phase, C.layers), samp = S.b64bytes(C.samples);
+  let ok = 0;
+  for (let i = 0; i < C.n_samples; i++) {
+    const img = Float64Array.from(samp.subarray(i * 1024, (i + 1) * 1024), v => v / 255);
+    const I = S.intensity(S.runStack(S.amplitudeField(img, 32, n), ph, K));
+    const e = C.boxes.map(([x0, y0, s]) => {
+      let t = 0;
+      for (let y = y0; y < y0 + s; y++) for (let x = x0; x < x0 + s; x++) t += I[y * n + x];
+      return t;
+    });
+    e.forEach((v, c) => track(v, P.classify_energy[i][c]));
+    if (e.indexOf(Math.max(...e)) === C.labels[i]) ok++;
+  }
+  console.log(`classifier: ${ok}/${C.n_samples} correct, worst rel. dev ${worst.toExponential(2)}`);
+}
+
+// 7. Optical PCA Autoencoder (d2)
+if (D.pca && P.pca_mse) {
+  const A = D.pca, enc = levels(A.enc, 2), dec = levels(A.dec, 2), imgs = S.b64bytes(A.images);
+  const [wx, wy, ws] = A.window;
+  for (let i = 0; i < A.n_images; i++) {
+    const img = Float64Array.from(imgs.subarray(i * 1024, (i + 1) * 1024), v => v / 255);
+    const b = S.runStack(S.amplitudeField(img, 32, n), enc, K);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      if (x < wx || x >= wx + ws || y < wy || y >= wy + ws) { b.re[y * n + x] = 0; b.im[y * n + x] = 0; }
+    }
+    const y64 = S.homodyne(S.runStack(b, dec, K), A.theta, A.gain, false);
+    let mse = 0;
+    for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+      const v = (y64[2 * y * n + 2 * x] + y64[2 * y * n + 2 * x + 1] + y64[(2 * y + 1) * n + 2 * x] + y64[(2 * y + 1) * n + 2 * x + 1]) / 4;
+      if (i === 0) track(v, P.pca_recon0[y * 32 + x]);
+      mse += (v - img[y * 32 + x]) ** 2 / 1024;
+    }
+    track(mse, P.pca_mse[i]);
+  }
+  console.log(`pca: ${A.n_images} images checked, worst rel. dev ${worst.toExponential(2)}`);
+}
+
+// 8. Multi-Template PDE Neural Operator (d5)
+if (D.operator && P.operator_rel_l2) {
+  const O = D.operator, raw = S.b64bytes(O.inputs), i16 = new Int16Array(raw.buffer, raw.byteOffset, raw.length / 2);
+  for (const key of O.order) {
+    const m = O.models[key], ph = levels(m.phase, m.layers);
+    for (let i = 0; i < O.n_inputs; i++) {
+      const u = S.field(n);
+      for (let j = 0; j < n * n; j++) u.re[j] = Math.fround(Math.fround(i16[i * n * n + j] / 32767) * Math.fround(O.scales[i]));
+      const y = S.homodyne(S.runStack(u, ph, K), m.theta, m.gain, true);
+      track(S.relL2(y, S.solveScreenedPoisson(u.re, n, O.kappa)), P.operator_rel_l2[key][i]);
+    }
+  }
+  console.log(`operator: ${O.order.length} models × ${O.n_inputs} inputs checked, worst rel. dev ${worst.toExponential(2)}`);
+}
+
+// 9. Hopfield Traffic Signs (d3)
+if (D.hopfield_signs && P.hopfield_signs_step1_field) {
+  const HS = D.hopfield_signs, ph = levels(HS.phase, HS.layers);
+  const raw = S.b64bytes(HS.patterns), pats = new Int8Array(raw.buffer, raw.byteOffset, raw.length);
+  const m = HS.m, blk = n / m;
+  for (let i = 0; i < HS.p; i++) {
+    const pat = Float64Array.from(pats.subarray(i * m * m, (i + 1) * m * m));
+    const h = S.homodyne(S.runStack(S.amplitudeField(pat, m, n), ph, K), HS.theta, 1, false);
+    for (let by = 0; by < m; by++) for (let bx = 0; bx < m; bx++) {
+      let sum = 0;
+      for (let dy = 0; dy < blk; dy++) for (let dx = 0; dx < blk; dx++) sum += h[(by * blk + dy) * n + bx * blk + dx];
+      track(sum / (blk * blk), P.hopfield_signs_step1_field[i][by * m + bx]);
+    }
+  }
+  console.log(`hopfield_signs: ${HS.p} traffic-sign patterns checked, worst rel. dev ${worst.toExponential(2)}`);
 }
 
 console.log(`worst relative deviation JS vs PyTorch: ${worst.toExponential(2)}`);
